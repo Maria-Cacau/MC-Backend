@@ -13,6 +13,7 @@ processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https:
 | `redocly.yaml` | Regras do lint da spec |
 | `docs/api/index.html` | Página da referência (Scalar), publicada no Pages a cada release |
 | `tests/` | Testes unitários |
+| `graphify-out/` | Grafo do código (`graph.json`, `GRAPH_REPORT.md`), atualizado pelo bot no PR |
 
 ## CI
 
@@ -20,6 +21,7 @@ processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https:
 |---|---|---|
 | `pr.yml` | PR pronto para review | `module-pipeline`: título, auditoria, ruff, lint da spec, testes, evidência; `pipeline / Result` é o check exigido |
 | `release.yml` | Merge na `main` | Release pelo tipo do título, publicação no PyPI e da referência no Pages |
+| `code-standardize.yml` | PR pronto para a `main`, push em `epic/**` | Ordena os imports com o Ruff e atualiza o grafo, com commit do bot na própria branch |
 | `dev-release.yml` | Manual | Pre-release `X.Y.Z-dev.N` no GitHub, para testar no app antes da oficial |
 
 ## Como rodar
