@@ -52,5 +52,5 @@ jobs:
       released: ${{ needs.release.outputs.released }}
       tag: ${{ needs.release.outputs.tag }}
       install: ''
-      command: mkdir -p site && cp docs/api/index.html openapi.yaml site/
+      command: mkdir -p site && cp docs/api/index.html site/ && npx --yes @redocly/cli@2.97.0 bundle openapi.yaml -o site/openapi.yaml
       site-dir: site
