@@ -1,7 +1,7 @@
 # Graph Report - MC-Backend  (2026-12-21)
 
 ## Corpus Check
-- 178 files · ~44,950 words
+- 178 files · ~44,980 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .toml 1, .typed 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `186099fd`
+- Built from commit: `4372144b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -494,7 +494,7 @@ _Questions this graph is uniquely positioned to answer:_
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MetaCredentials` be split into smaller, more focused modules?**
   _Cohesion score 0.05271629778672032 - nodes in this community are weakly interconnected._
-- **Why does `_row()` connect `_row` to `SheetCols`, `shared/test_mapper.py`, `TestOrderMapperFinancial`, `TestOrderMapperDelivery`, `_product`, `TestOrderMapperProductsNote`?**
+- **Why does `SheetBuilder` connect `SheetBuilder` to `_FakeWorksheet`, `test_google_sheets.py`, `GoogleSheetsDataSource`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `SheetBuilder` (e.g. with `TestFetch` and `TestFetch`) actually correct?**
   _`SheetBuilder` has 5 INFERRED edges - model-reasoned connections that need verification._
