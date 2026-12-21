@@ -1,0 +1,25 @@
+name: code-standardize
+
+# Imports sorted with Ruff and the graphify graph refreshed, committed by the Kings Actions Bot. On a PR into
+# main the commit lands on the PR's branch, so main gets them with the merge (the bot cannot push to main).
+on:
+  push:
+    branches: ['epic/**']
+    paths: ['src/**/*.py', 'tests/**/*.py']
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['src/**/*.py', 'tests/**/*.py']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  standardize:
+    # A draft runs nothing; marking it ready starts this too.
+    if: ${{ github.event.pull_request.draft != true }}
+    permissions:
+      contents: write
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/code-standardize.yml@v3
+    secrets:
+      actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}

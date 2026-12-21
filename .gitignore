@@ -10,7 +10,6 @@ build/
 .coverage
 htmlcov/
 .DS_Store
-docs/
 
 # Graphify: only graph.json and GRAPH_REPORT.md are versioned
 graphify-out/*
