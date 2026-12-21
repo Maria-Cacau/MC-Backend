@@ -1,41 +1,36 @@
-# MC-Module-Template
+# MC-Backend
 
-Ponto de partida de todo módulo Python da Maria Cacau publicado no PyPI: pacote, testes, pipeline de PR,
-release e dev release já no padrão dos outros repositórios.
-
-## Como usar
-
-```bash
-# Cria o repositório a partir do template
-gh repo create Maria-Cacau/MC-<Nome> --public --template Maria-Cacau/MC-Module-Template
-```
-
-Depois, no repositório novo:
-
-| Onde | Trocar |
-|---|---|
-| `pyproject.toml` | `name` (`mc-<nome>`), `description`, `Repository`, `packages` e `known_first_party` |
-| `src/mc_module/` | Nome da pasta para `mc_<nome>` |
-| `tests/test_import.py` | Imports do pacote |
-| `README.md` | Este texto, pelo do módulo |
-
-> [!NOTE]
-> O template copia só os arquivos. Configurações, rulesets, labels e o cadastro no PyPI seguem o checklist
-> do `Maria-Cacau-Docs` (`workflow/novo-repositorio.md`).
+Backend do app Maria Cacau como módulo Python, publicado no PyPI como `maria-cacau-backend`. O app chama as rotas em
+processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https://maria-cacau.github.io/MC-Backend/).
 
 ## Estrutura
 
 | Caminho | O que é |
 |---|---|
-| `src/mc_module/` | Código do pacote |
-| `src/mc_module/testing/` | Dublês públicos dos serviços externos que o módulo chama, para os testes de quem consome |
+| `src/maria_cacau_backend/` | Código do back |
+| `src/maria_cacau_backend/testing/` | Dublês públicos dos serviços externos (planilha, Meta, ViaCEP), para os testes do app |
+| `openapi.yaml` | Descrição OpenAPI 3.1 das rotas, escrita à mão; rota nova entra aqui junto com o código |
+| `redocly.yaml` | Regras do lint da spec |
+| `docs/api/index.html` | Página da referência (Scalar), publicada no Pages a cada release |
 | `tests/` | Testes unitários |
-| `.github/workflows/pr.yml` | Pipeline do PR (`module-pipeline`); `pipeline / Result` é o único check exigido |
-| `.github/workflows/recheck.yml` | Reavalia título e evidência quando o PR é editado |
-| `.github/workflows/release.yml` | Release a cada merge na `main` e publicação no PyPI (trusted publishing, environment `pypi`) |
-| `.github/workflows/dev-release.yml` | Dev release manual `X.Y.Z-dev.N`, só como pre-release no GitHub |
 
-## Versionamento
+## CI
 
-A versão vem da tag (`hatch-vcs`). O tipo de release (`[MAJOR]`, `[MINOR]`, `[PATCH]`, `[NONE]`) vai no título do
-PR para a `main`.
+| Workflow | Quando | O que faz |
+|---|---|---|
+| `pr.yml` | PR pronto para review | `module-pipeline`: título, auditoria, ruff, lint da spec, testes, evidência; `pipeline / Result` é o check exigido |
+| `release.yml` | Merge na `main` | Release pelo tipo do título, publicação no PyPI e da referência no Pages |
+| `dev-release.yml` | Manual | Pre-release `X.Y.Z-dev.N` no GitHub, para testar no app antes da oficial |
+
+## Como rodar
+
+```bash
+# Instala o pacote com as dependências de teste
+python -m pip install -e ".[test]"
+
+# Roda os testes
+python -m pytest
+
+# Confere a spec
+npx --yes @redocly/cli lint openapi.yaml
+```

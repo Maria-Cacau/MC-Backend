@@ -19,6 +19,7 @@ jobs:
     with:
       pr-title: true
       pylint-target: src
+      openapi: openapi.yaml
     secrets:
       notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
       notion-sync-token: ${{ secrets.NOTION_EVIDENCE_SYNC_TOKEN }}
