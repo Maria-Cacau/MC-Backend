@@ -1,0 +1,10 @@
+openapi: 3.1.0
+info:
+  title: Maria Cacau — Backend
+  version: 0.1.0
+  description: |
+    Rotas do back do app Maria Cacau. Hoje ele roda dentro do app; os exemplos usam dados fictícios.
+security: []
+servers:
+  - url: https://api.example.com
+paths: {}

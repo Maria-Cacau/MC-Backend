@@ -38,3 +38,19 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
         with:
           skip-existing: true     # um re-run não pode falhar numa versão que já está no PyPI
+
+  # The API reference (Scalar) of the released spec, on the repository's GitHub Pages.
+  api-docs:
+    needs: release
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    uses: Kings-Platform/KingsActions/.github/workflows/site-publish.yml@v2
+    with:
+      released: ${{ needs.release.outputs.released }}
+      tag: ${{ needs.release.outputs.tag }}
+      install: ''
+      command: mkdir -p site && cp docs/api/index.html openapi.yaml site/
+      site-dir: site
