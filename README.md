@@ -11,7 +11,7 @@ processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https:
 | `src/maria_cacau_backend/testing/` | Dublês públicos dos serviços externos (planilha, Meta, ViaCEP), para os testes do app |
 | `openapi.yaml` | Descrição OpenAPI 3.1 das rotas, escrita à mão; rota nova entra aqui junto com o código |
 | `redocly.yaml` | Regras do lint da spec |
-| `docs/api/index.html` | Página da referência (Scalar), publicada no Pages a cada release |
+| `docs/api/` | Páginas da referência, publicadas no Pages a cada release: `index.html` (escolha), `scalar/` e `swagger/`, as duas lendo a mesma spec |
 | `tests/` | Testes unitários |
 | `graphify-out/` | Grafo do código (`graph.json`, `GRAPH_REPORT.md`), atualizado pelo bot no PR |
 
