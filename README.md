@@ -1,14 +1,14 @@
 # MC-Backend
 
-Backend do app Maria Cacau como módulo Python, publicado no PyPI como `mc-backend`. O app chama as rotas em
+Backend do app Maria Cacau como módulo Python, publicado no PyPI como `maria-cacau-backend`. O app chama as rotas em
 processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https://maria-cacau.github.io/MC-Backend/).
 
 ## Estrutura
 
 | Caminho | O que é |
 |---|---|
-| `src/mc_backend/` | Código do back |
-| `src/mc_backend/testing/` | Dublês públicos dos serviços externos (planilha, Meta, ViaCEP), para os testes do app |
+| `src/maria_cacau_backend/` | Código do back |
+| `src/maria_cacau_backend/testing/` | Dublês públicos dos serviços externos (planilha, Meta, ViaCEP), para os testes do app |
 | `openapi.yaml` | Descrição OpenAPI 3.1 das rotas, escrita à mão; rota nova entra aqui junto com o código |
 | `redocly.yaml` | Regras do lint da spec |
 | `docs/api/index.html` | Página da referência (Scalar), publicada no Pages a cada release |
