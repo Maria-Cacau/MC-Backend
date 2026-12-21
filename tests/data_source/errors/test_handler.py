@@ -6,12 +6,11 @@ inesperada e descarta o estado reaproveitado (e funciona em objeto sem esse ganc
 internet (inclusive falha ao renovar o token) e tempo esgotado têm erro próprio; exceção desconhecida passa
 intacta; o retorno da função decorada é preservado.
 
-Cenários de `_guard`: credencial corrompida, sem campos, sem internet na autenticação e recusa genérica;
+Cenários de `_guard`: arquivo de credenciais ausente (com o caminho) e falha ao salvar (só `OSError`); credencial corrompida, sem campos, sem internet na autenticação e recusa genérica;
 validação de credenciais, id de planilha, data, período e campos graváveis (fronteiras incluídas).
 
 Fora deste arquivo: o caminho real de abertura da planilha pelo gspread (`test_sheet_failures.py`), o status
-HTTP de cada erro (`test_mapper.py`). `credentials_file` e `local_storage` não têm
-chamador no app e não são testados.
+HTTP de cada erro (`test_mapper.py`).
 """
 
 import json
@@ -163,6 +162,58 @@ class TestGuardContexts:
 
         # Then
         assert done == [True]
+
+
+class TestGuardStorageContexts:
+    @pytest.mark.parametrize("path", ["/a/credenciais.json", "/outra/pasta/x.json"])
+    def test_missing_file_is_credentials_file_not_found_with_its_path(
+        self, path: str
+    ) -> None:
+        """Arquivo inexistente vira DS01 e o erro guarda o caminho pedido."""
+        # Given / When
+        with (
+            pytest.raises(ds.CredentialsFileNotFoundError) as raised,
+            _guard.credentials_file(path),
+        ):
+            raise FileNotFoundError(path)
+
+        # Then
+        assert raised.value.path == path
+        assert isinstance(raised.value.__cause__, FileNotFoundError)
+
+    def test_other_error_in_credentials_file_passes_untouched(self) -> None:
+        """Só o arquivo ausente é traduzido."""
+        # Given / When / Then
+        with pytest.raises(PermissionError), _guard.credentials_file("/x.json"):
+            raise PermissionError("negado")
+
+    def test_credentials_file_without_failure_passes(self) -> None:
+        """Sem exceção, o bloco roda normalmente."""
+        # Given
+        done = []
+
+        # When
+        with _guard.credentials_file("/x.json"):
+            done.append(True)
+
+        # Then
+        assert done == [True]
+
+    @pytest.mark.parametrize(
+        "raised", [OSError("disco cheio"), PermissionError("negado")]
+    )
+    def test_os_error_on_save_is_credentials_save_error(self, raised: OSError) -> None:
+        """Falha de disco, ou subclasse dela, vira DS02."""
+        # Given / When / Then
+        with pytest.raises(ds.CredentialsSaveError) as error, _guard.local_storage():
+            raise raised
+        assert error.value.__cause__ is raised
+
+    def test_non_os_error_on_save_passes_untouched(self) -> None:
+        """Só `OSError` é traduzido."""
+        # Given / When / Then
+        with pytest.raises(ValueError), _guard.local_storage():
+            raise ValueError("outro")
 
 
 class TestGuardValidations:

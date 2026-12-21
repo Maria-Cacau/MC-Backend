@@ -190,6 +190,61 @@ class TestOrderMapperProductsNote:
         # Then
         assert (kept, missing) == ("2 Ovo", None)
 
+    @pytest.mark.parametrize(
+        ("note", "expected"),
+        [
+            ("", None),
+            ("-", "-"),
+            ("2 Ovo", "2 Ovo"),
+            ("12 Trufa // 3 Ovo", "12 Trufa // 3 Ovo"),
+        ],
+    )
+    def test_products_note_field_of_the_order(
+        self, note: str, expected: str | None
+    ) -> None:
+        """O texto vai ao pedido como está; só o vazio vira `None` e `-` é texto."""
+        # Given
+        row = _row(**{SheetCols.PRODUCTS_NOTE: note})
+
+        # When
+        order = OrderMapper.to_model(row)
+
+        # Then
+        assert order.products_note == expected
+
+    @pytest.mark.parametrize("note", ["", "-"])
+    def test_empty_or_dash_note_adds_nothing_and_logs_nothing(
+        self, observer: ObserverSpy, note: str
+    ) -> None:
+        """Sem nota, ou com o traço de "nada", não há item novo nem evento."""
+        # Given
+        row = _row(**_product(1, "Ovo"), **{SheetCols.PRODUCTS_NOTE: note})
+
+        # When
+        products = OrderMapper.to_model(row).products
+
+        # Then
+        assert [(p.name, p.quantity) for p in products] == [("Ovo", 1)]
+        assert observer.calls == []
+
+    def test_normal_note_adds_its_items(self) -> None:
+        """Nota no formato "quantidade nome" acrescenta os itens, na ordem."""
+        # Given
+        row = _row(
+            **_product(1, "Ovo", qty=2),
+            **{SheetCols.PRODUCTS_NOTE: "12 Trufa // 3 Bolo"},
+        )
+
+        # When
+        products = OrderMapper.to_model(row).products
+
+        # Then
+        assert [(p.name, p.quantity) for p in products] == [
+            ("Ovo", 2),
+            ("Trufa", 12),
+            ("Bolo", 3),
+        ]
+
     def test_ignored_fragments_are_logged_by_count_only(
         self, observer: ObserverSpy
     ) -> None:

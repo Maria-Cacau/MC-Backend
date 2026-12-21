@@ -15,6 +15,23 @@ class FailingWriteWorksheet(_FakeWorksheet):
         raise self._error
 
 
+class CountingWorksheet(_FakeWorksheet):
+    """Spy: anota a coluna de cada `col_values` e os intervalos de cada `batch_get`."""
+
+    def __init__(self, grid: list[list[str]]) -> None:
+        super().__init__(grid)
+        self.column_reads: list[int] = []
+        self.batch_reads: list[list[str]] = []
+
+    def col_values(self, col: int) -> list[str]:
+        self.column_reads.append(col)
+        return super().col_values(col)
+
+    def batch_get(self, ranges: list[str]) -> list[list[list[str]]]:
+        self.batch_reads.append(list(ranges))
+        return super().batch_get(ranges)
+
+
 class SheetBuilder:
     """Mock: aba "Cadastro" de `grid` (primeira linha = título das colunas) e o client que a abre."""
 
@@ -26,8 +43,9 @@ class SheetBuilder:
         worksheet = (
             FailingWriteWorksheet(grid, write_error)
             if write_error
-            else _FakeWorksheet(grid)
+            else CountingWorksheet(grid)
         )
+        self.worksheet = worksheet
         self.client._spreadsheet._worksheets = {"Cadastro": worksheet}
 
     def insert_column(self, index: int, title: str, value: str = "") -> None:

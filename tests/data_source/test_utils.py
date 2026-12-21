@@ -2,6 +2,7 @@
 
 Cenários:
 - `normalize_date`: ano de 2 dígitos com espaços ao redor vira 4 dígitos; vazio e data impossível dão `None`;
+- `to_datetime`: os dois formatos da planilha; qualquer outro levanta `ValueError`;
 - `date_range`: primeiro e último dia incluídos, virando o ano;
 - `to_ranges`: linhas seguidas viram um intervalo e cada lote leva até 100 intervalos.
 
@@ -40,6 +41,31 @@ class TestNormalizeDate:
 
         # Then
         assert result is None
+
+
+class TestToDatetime:
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("07/12/2026", (2026, 12, 7)),
+            ("07/12/26", (2026, 12, 7)),
+            ("31/01/27", (2027, 1, 31)),
+        ],
+    )
+    def test_known_formats_are_parsed(self, value: str, expected: tuple) -> None:
+        """Os dois formatos da planilha viram a mesma data."""
+        # Given / When
+        result = utils.to_datetime(value)
+
+        # Then
+        assert (result.year, result.month, result.day) == expected
+
+    @pytest.mark.parametrize("value", ["2026-12-07", "07.12.2026", "", "31/02/2026"])
+    def test_unknown_format_raises_value_error(self, value: str) -> None:
+        """Formato desconhecido ou data impossível não vira data."""
+        # Given / When / Then
+        with pytest.raises(ValueError, match="does not match any known date format"):
+            utils.to_datetime(value)
 
 
 class TestDateRange:

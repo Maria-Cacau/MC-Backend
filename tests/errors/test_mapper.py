@@ -17,48 +17,123 @@ from maria_cacau_backend.data_source.errors import _errors as ds
 from maria_cacau_backend.errors import BackendError, generic_mapper, translate
 
 CASES = [
-    (ds.CredentialsFileNotFoundError("/x.json"), "DS01", 422),
-    (ds.CredentialsSaveError(), "DS02", 500),
-    (ds.CredentialsFileCorruptedError(), "DS03", 422),
-    (ds.CredentialsFormatError(), "DS04", 422),
-    (ds.InvalidCredentialsError(), "DS05", 401),
-    (ds.NetworkUnavailableError(), "DS06", 503),
-    (ds.NetworkTimeoutError(), "DS07", 504),
-    (ds.TokenExpiredError(), "DS08", 401),
-    (ds.SheetIdInvalidError(""), "DS09", 422),
-    (ds.SheetNotFoundError(), "DS10", 404),
-    (ds.SheetAccessDeniedError(), "DS11", 403),
-    (ds.InvalidDateFormatError("x"), "DS12", 400),
-    (ds.InvalidDateRangeError("2", "1"), "DS13", 400),
-    (ds.ApiQuotaExceededError(), "DS14", 429),
-    (ds.ApiUnexpectedResponseError(ValueError("x")), "DS15", 502),
-    (ds.UnexpectedSheetStructureError(3, 2), "DS16", 502),
-    (ds.PrewarmFailedError(ValueError("x")), "DS17", 503),
-    (ds.DataSourceNotReadyError(), "DS18", 503),
-    (ds.SheetColumnNotFoundError("tel"), "DS19", 502),
-    (ds.SheetWriteError(ValueError("x")), "DS20", 502),
-    (ds.SheetFieldNotWritableError({"a"}), "DS21", 500),
-    (ds.OrderNotFoundError("1,0"), "DS22", 404),
+    (
+        ds.CredentialsFileNotFoundError("/x.json"),
+        "DS01",
+        422,
+        "Arquivo de credenciais não encontrado.",
+    ),
+    (ds.CredentialsSaveError(), "DS02", 500, "Erro ao salvar as credenciais."),
+    (
+        ds.CredentialsFileCorruptedError(),
+        "DS03",
+        422,
+        "Arquivo de credenciais inválido.",
+    ),
+    (ds.CredentialsFormatError(), "DS04", 422, "Formato das credenciais inválido."),
+    (
+        ds.InvalidCredentialsError(),
+        "DS05",
+        401,
+        "Credenciais inválidas ou recusadas pelo Google.",
+    ),
+    (ds.NetworkUnavailableError(), "DS06", 503, "Sem conexão com a internet."),
+    (
+        ds.NetworkTimeoutError(),
+        "DS07",
+        504,
+        "A conexão demorou demais. Tente novamente.",
+    ),
+    (ds.TokenExpiredError(), "DS08", 401, "Sessão expirada. Reconecte as credenciais."),
+    (ds.SheetIdInvalidError(""), "DS09", 422, "ID da planilha inválido."),
+    (ds.SheetNotFoundError(), "DS10", 404, "Planilha não encontrada."),
+    (
+        ds.SheetAccessDeniedError(),
+        "DS11",
+        403,
+        "Sem permissão para acessar a planilha.",
+    ),
+    (
+        ds.InvalidDateFormatError("x"),
+        "DS12",
+        400,
+        "Formato de data inválido. Use DD/MM/AAAA.",
+    ),
+    (
+        ds.InvalidDateRangeError("2", "1"),
+        "DS13",
+        400,
+        "Período inválido: a data final é anterior à inicial.",
+    ),
+    (
+        ds.ApiQuotaExceededError(),
+        "DS14",
+        429,
+        "Limite de requisições atingido. Tente em alguns minutos.",
+    ),
+    (
+        ds.ApiUnexpectedResponseError(ValueError("x")),
+        "DS15",
+        502,
+        "Resposta inesperada da API.",
+    ),
+    (
+        ds.UnexpectedSheetStructureError(3, 2),
+        "DS16",
+        502,
+        "Estrutura da planilha incompatível.",
+    ),
+    (
+        ds.PrewarmFailedError(ValueError("x")),
+        "DS17",
+        503,
+        "Erro ao inicializar a conexão com a planilha.",
+    ),
+    (
+        ds.DataSourceNotReadyError(),
+        "DS18",
+        503,
+        "Planilha ou certificado não configurados.",
+    ),
+    (
+        ds.SheetColumnNotFoundError("tel"),
+        "DS19",
+        502,
+        "A planilha não tem a coluna esperada. Confirme com quem administra.",
+    ),
+    (
+        ds.SheetWriteError(ValueError("x")),
+        "DS20",
+        502,
+        "Erro ao gravar o status na planilha.",
+    ),
+    (
+        ds.SheetFieldNotWritableError({"a"}),
+        "DS21",
+        500,
+        "Erro interno: campo não pode ser alterado.",
+    ),
+    (ds.OrderNotFoundError("1,0"), "DS22", 404, "Pedido não encontrado na planilha."),
 ]
 
 
 class TestTranslate:
     @pytest.mark.parametrize(
-        ("error", "code", "status"), CASES, ids=[c[1] for c in CASES]
+        ("error", "code", "status", "user_message"),
+        CASES,
+        ids=[c[1] for c in CASES],
     )
     def test_each_data_source_error_has_its_code_and_status(
-        self, error: ds.DataSourceError, code: str, status: int
+        self, error: ds.DataSourceError, code: str, status: int, user_message: str
     ) -> None:
-        """Código e status esperados para cada falha conhecida; mensagens são as do próprio erro."""
+        """Código, status e texto ao usuário (literal) de cada falha conhecida; o detalhe é o do próprio erro."""
         # Given / When
         result = translate(error)
 
         # Then
         assert (result.code, result.http_status) == (code, status)
-        assert (result.user_message, result.dev_message) == (
-            error.user_message,
-            error.dev_message,
-        )
+        assert result.user_message == user_message
+        assert result.dev_message == error.dev_message
 
     def test_result_is_a_backend_error(self) -> None:
         """O resultado é um `BackendError`, que o servidor sabe responder."""

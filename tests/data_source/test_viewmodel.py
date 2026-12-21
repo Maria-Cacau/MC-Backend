@@ -19,7 +19,10 @@ Cenários de `update_order`:
   pedido, título da coluna trocado;
 - pedido ausente, coluna ausente e falha do Google: erro e nada gravado.
 
-Fora deste arquivo: erros do Google (cota, rede, aba renomeada) e a contagem de chamadas.
+- cache da linha do pedido: a segunda busca do mesmo pedido lê só a linha; outro pedido ou linha trocada lê a
+  coluna PEDIDO de novo; linha curta volta completa.
+
+Fora deste arquivo: erros do Google (cota, rede, aba renomeada) e a contagem de chamadas da cota.
 """
 
 import pytest
@@ -102,6 +105,23 @@ class TestFetch:
 
         # Then
         assert [row["pedido"] for row in result] == ["90001,0", "90004,0"]
+
+    def test_short_rows_are_padded_to_the_header(self) -> None:
+        """A API corta as células vazias do fim: o pedido volta com todas as colunas do cabeçalho."""
+        # Given
+        vm = view_model(SheetBuilder(grid()))
+
+        # When
+        [order] = vm.fetch({"07/12/2026"})
+
+        # Then
+        assert order == {
+            "pedido": "90001,0",
+            "data": "07/12/2026",
+            "total": "25,00",
+            "meta status": "",
+            "meta dt envio": "",
+        }
 
     def test_day_without_orders_is_empty(self) -> None:
         """Nenhuma linha no dia: lista vazia."""
@@ -231,6 +251,52 @@ class TestFetchByOrderNumber:
 
         # Then
         assert result["total"] == "99,00"
+
+    def test_second_lookup_of_the_same_order_does_not_reread_the_order_column(
+        self,
+    ) -> None:
+        """Linha já localizada: a segunda busca lê só a linha, não a coluna PEDIDO inteira."""
+        # Given
+        builder = SheetBuilder(grid())
+        vm = view_model(builder)
+        vm.fetch_by_order_number("90003")
+        builder.worksheet.batch_reads.clear()
+
+        # When
+        result = vm.fetch_by_order_number("90003")
+
+        # Then
+        assert builder.worksheet.column_reads == [1]
+        assert builder.worksheet.batch_reads == [["4:4"]]
+        assert result["pedido"] == "90003,0"
+
+    def test_other_order_is_a_cache_miss(self) -> None:
+        """Pedido ainda não localizado lê a coluna PEDIDO de novo."""
+        # Given
+        builder = SheetBuilder(grid())
+        vm = view_model(builder)
+        vm.fetch_by_order_number("90003")
+
+        # When
+        result = vm.fetch_by_order_number("90004")
+
+        # Then
+        assert builder.worksheet.column_reads == [1, 1]
+        assert result["pedido"] == "90004,0"
+
+    def test_stale_row_is_a_cache_miss(self) -> None:
+        """Linha guardada que mudou de dono obriga a ler a coluna PEDIDO de novo."""
+        # Given
+        builder = SheetBuilder(grid())
+        vm = view_model(builder)
+        vm.fetch_by_order_number("90003")
+        builder.insert_row(1, ["90000,0", "01/12/2026", "1,00"])
+
+        # When
+        vm.fetch_by_order_number("90003")
+
+        # Then
+        assert builder.worksheet.column_reads == [1, 1]
 
     def test_second_lookup_after_row_inserted_above(self) -> None:
         """A linha guardada passa a ser de outro pedido: a busca acha o pedido onde ele foi parar."""
