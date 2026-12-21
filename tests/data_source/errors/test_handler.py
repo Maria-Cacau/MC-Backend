@@ -252,9 +252,9 @@ class TestGuardValidations:
         _guard.validate_date(value)
 
     @pytest.mark.parametrize(
-        "value", ["", "2026-12-13", "31/02/2026", "ontem", "13/13/2026"]
+        "value", ["", "2026-12-13", "31/02/2026", "ontem", "13/13/2026", None]
     )
-    def test_invalid_date_is_rejected_with_value(self, value: str) -> None:
+    def test_invalid_date_is_rejected_with_value(self, value: str | None) -> None:
         """Data ilegível ou inexistente é rejeitada e o erro guarda o texto recebido."""
         # Given / When
         with pytest.raises(ds.InvalidDateFormatError) as error:

@@ -10,7 +10,9 @@ _service = MetaService()
 
 @meta_bp.put("/meta")
 def connect_meta():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        body = {}
     _service.connect(body.get("access_token"), body.get("settings"))
     return "", 204
 
