@@ -28,7 +28,7 @@ dependencies = [
 Repository = "https://github.com/Maria-Cacau/MC-Backend"
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "pyyaml"]
 
 [tool.hatch.version]
 source = "vcs"
