@@ -8,7 +8,7 @@ class SheetStatus(StrEnum):
     vocabulário precisa ser garantido aqui antes de gravar.
     """
 
-    ENVIADO  = "Enviado"
-    NEGADO   = "Negado"
-    TESTE    = "Teste"
+    ENVIADO = "Enviado"
+    NEGADO = "Negado"
+    TESTE = "Teste"
     IGNORADO = "Ignorado"

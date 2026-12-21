@@ -70,7 +70,11 @@ class OrderMapper:
     def _receiver(row: Series) -> Receiver:
         event_type = str(row.get(SheetCols.EVENT_TYPE, ""))
         event_date = str(row.get(SheetCols.EVENT_DATE, ""))
-        event = Event(type=event_type, date=event_date) if event_type and event_type != "-" else None
+        event = (
+            Event(type=event_type, date=event_date)
+            if event_type and event_type != "-"
+            else None
+        )
         return Receiver(
             name=str(row.get(SheetCols.RECEIVER_NAME, "")),
             gender=str(row.get(SheetCols.RECEIVER_GENDER, "")),
@@ -93,12 +97,14 @@ class OrderMapper:
             name = str(row.get(ProductCols.NAME.slot(i), "")).strip()
             if not name or name == "-":
                 continue
-            products.append(ProductItem(
-                name=name,
-                quantity=int(row.get(ProductCols.QTY.slot(i), 0) or 0),
-                price=float(row.get(ProductCols.PRICE.slot(i), 0.0) or 0.0),
-                total=float(row.get(ProductCols.TOTAL.slot(i), 0.0) or 0.0),
-            ))
+            products.append(
+                ProductItem(
+                    name=name,
+                    quantity=int(row.get(ProductCols.QTY.slot(i), 0) or 0),
+                    price=float(row.get(ProductCols.PRICE.slot(i), 0.0) or 0.0),
+                    total=float(row.get(ProductCols.TOTAL.slot(i), 0.0) or 0.0),
+                )
+            )
         note = str(row.get(SheetCols.PRODUCTS_NOTE, "")).strip()
         if note and note != "-":
             OrderMapper._merge_products_note(products, note)
@@ -129,7 +135,9 @@ class OrderMapper:
             if existing:
                 existing.quantity += quantity
             else:
-                new_product = ProductItem(name=name, quantity=quantity, price=0.0, total=0.0)
+                new_product = ProductItem(
+                    name=name, quantity=quantity, price=0.0, total=0.0
+                )
                 products.append(new_product)
                 by_lower[name.lower()] = new_product
 
@@ -144,13 +152,15 @@ class OrderMapper:
             if amount <= 0:
                 continue
             confirmed_raw = str(row.get(PaymentCols.CONFIRMED.slot(i), "")).upper()
-            payments.append(PaymentItem(
-                installment=i,
-                date=str(row.get(PaymentCols.DATE.slot(i), "")),
-                amount=amount,
-                type=str(row.get(PaymentCols.TYPE.slot(i), "")),
-                confirmed=confirmed_raw in ("TRUE", "VERDADEIRO", "1"),
-            ))
+            payments.append(
+                PaymentItem(
+                    installment=i,
+                    date=str(row.get(PaymentCols.DATE.slot(i), "")),
+                    amount=amount,
+                    type=str(row.get(PaymentCols.TYPE.slot(i), "")),
+                    confirmed=confirmed_raw in ("TRUE", "VERDADEIRO", "1"),
+                )
+            )
         return payments
 
     @staticmethod
@@ -167,15 +177,19 @@ class OrderMapper:
 
     @staticmethod
     def _delivery(row: Series) -> Delivery:
-        street   = str(row.get(SheetCols.ADDRESS_STREET, ""))
+        street = str(row.get(SheetCols.ADDRESS_STREET, ""))
         zip_code = str(row.get(SheetCols.ADDRESS_ZIP, ""))
-        address  = Address(
-            zip=zip_code,
-            street=street,
-            complement=str(row.get(SheetCols.ADDRESS_COMPLEMENT, "")) or None,
-            neighborhood=str(row.get(SheetCols.ADDRESS_NEIGHBORHOOD, "")),
-            city=str(row.get(SheetCols.ADDRESS_CITY, "")),
-        ) if street or zip_code else None
+        address = (
+            Address(
+                zip=zip_code,
+                street=street,
+                complement=str(row.get(SheetCols.ADDRESS_COMPLEMENT, "")) or None,
+                neighborhood=str(row.get(SheetCols.ADDRESS_NEIGHBORHOOD, "")),
+                city=str(row.get(SheetCols.ADDRESS_CITY, "")),
+            )
+            if street or zip_code
+            else None
+        )
 
         return Delivery(
             date=str(row.get(SheetCols.DELIVERY_DATE, "")),

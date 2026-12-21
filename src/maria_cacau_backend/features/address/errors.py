@@ -14,21 +14,21 @@ class AddressError(BackendError):
 
 
 class InvalidZipError(AddressError):
-    code         = "CP01"
+    code = "CP01"
     user_message = "CEP inválido. Confira os 8 dígitos."
-    dev_message  = "Zip code must have exactly 8 digits."
-    http_status  = 422
+    dev_message = "Zip code must have exactly 8 digits."
+    http_status = 422
 
 
 class ZipNotFoundError(AddressError):
-    code         = "CP02"
+    code = "CP02"
     user_message = "CEP não encontrado."
-    dev_message  = "ViaCEP has no address for this zip code."
-    http_status  = 404
+    dev_message = "ViaCEP has no address for this zip code."
+    http_status = 404
 
 
 class ZipLookupUnavailableError(AddressError):
-    code         = "CP03"
+    code = "CP03"
     user_message = "Não foi possível consultar o CEP agora. Preencha o endereço à mão ou tente de novo."
-    dev_message  = "ViaCEP unreachable, timed out or returned an unexpected response:"
-    http_status  = 502
+    dev_message = "ViaCEP unreachable, timed out or returned an unexpected response:"
+    http_status = 502

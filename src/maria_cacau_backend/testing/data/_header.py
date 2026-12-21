@@ -1,11 +1,11 @@
 """Cabeçalho da aba Cadastro, montado a partir dos enums que o app usa para ler a planilha."""
 
 from maria_cacau_backend.data_source.sheet_mapper import (
-                                                          PAYMENT_SLOTS,
-                                                          PRODUCT_SLOTS,
-                                                          PaymentCols,
-                                                          ProductCols,
-                                                          SheetCols,
+    PAYMENT_SLOTS,
+    PRODUCT_SLOTS,
+    PaymentCols,
+    ProductCols,
+    SheetCols,
 )
 
 HEADER: list[str] = [

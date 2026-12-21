@@ -7,7 +7,7 @@ TIMEZONE = ZoneInfo("America/Sao_Paulo")
 
 class DateFormat(str, Enum):
     BR_SHORT = "%d/%m/%y"
-    BR_FULL  = "%d/%m/%Y"
+    BR_FULL = "%d/%m/%Y"
 
 
 def to_datetime(value: str) -> datetime:

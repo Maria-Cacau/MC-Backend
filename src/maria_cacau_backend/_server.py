@@ -18,7 +18,7 @@ _app.register_blueprint(meta_bp)
 
 
 class BackendEvent(Enum):
-    DATA_SOURCE_API = 'DATA_SOURCE_API'  # extra: path=, method=, reads=, writes=
+    DATA_SOURCE_API = "DATA_SOURCE_API"  # extra: path=, method=, reads=, writes=
 
 
 @_app.before_request
@@ -32,7 +32,10 @@ def log_usage(response):
     if usage is not None and (usage.reads or usage.writes):
         runtime.observer.log(
             BackendEvent.DATA_SOURCE_API,
-            path=flask_request.path, method=flask_request.method, reads=usage.reads, writes=usage.writes,
+            path=flask_request.path,
+            method=flask_request.method,
+            reads=usage.reads,
+            writes=usage.writes,
         )
     return response
 
@@ -58,7 +61,11 @@ _client = _app.test_client()
 
 
 class BackendServer:
-    def __init__(self, environment: Environment = Environment.PROD, observer: Observer | None = None) -> None:
+    def __init__(
+        self,
+        environment: Environment = Environment.PROD,
+        observer: Observer | None = None,
+    ) -> None:
         runtime.configure(environment, observer)
 
     def execute(self, request: HTTPRequest) -> HTTPResponse:

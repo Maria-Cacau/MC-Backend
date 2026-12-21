@@ -23,11 +23,16 @@ def validate(order: dict[str, str], *, now: datetime | None = None) -> None:
     if order.get(SheetCols.META_STATUS, "").strip() == SheetStatus.IGNORADO:
         raise OrderIgnoredError()
 
-    if not order.get(SheetCols.CUSTOMER_PHONE, "").strip() and not order.get(SheetCols.CUSTOMER_EMAIL, "").strip():
+    if (
+        not order.get(SheetCols.CUSTOMER_PHONE, "").strip()
+        and not order.get(SheetCols.CUSTOMER_EMAIL, "").strip()
+    ):
         raise NoContactError()
 
     try:
-        payment_day = to_datetime(order.get(PaymentCols.DATE.slot(1), "").strip()).date()
+        payment_day = to_datetime(
+            order.get(PaymentCols.DATE.slot(1), "").strip()
+        ).date()
     except ValueError as err:
         raise NoPaymentDateError() from err
 

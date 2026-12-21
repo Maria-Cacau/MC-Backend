@@ -7,11 +7,13 @@ from dataclasses import dataclass
 
 @dataclass
 class ApiUsage:
-    reads:  int = 0
+    reads: int = 0
     writes: int = 0
 
 
-_current: ContextVar[ApiUsage | None] = ContextVar("data_source_api_usage", default=None)
+_current: ContextVar[ApiUsage | None] = ContextVar(
+    "data_source_api_usage", default=None
+)
 
 
 def start_api_usage() -> ApiUsage:
@@ -29,7 +31,7 @@ def track_api_usage(http_client) -> None:
     original = http_client.request
 
     def request(*args, **kwargs):
-        usage  = _current.get()
+        usage = _current.get()
         method = kwargs.get("method") or (args[0] if args else "")
         if usage is not None:
             if str(method).upper() == "GET":

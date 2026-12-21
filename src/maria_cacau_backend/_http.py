@@ -4,26 +4,26 @@ from enum import StrEnum
 
 
 class HTTPMethod(StrEnum):
-    GET    = "GET"
-    POST   = "POST"
-    PUT    = "PUT"
+    GET = "GET"
+    POST = "POST"
+    PUT = "PUT"
     DELETE = "DELETE"
 
 
 @dataclass
 class HTTPRequest:
-    path:    str                              # só o /caminho, sem base_url
-    method:  HTTPMethod            = HTTPMethod.GET
-    headers: dict[str, str]        = field(default_factory=dict)
-    params:  dict[str, str] | None = None     # query params: ?a=1&b=2
-    body:    dict | None           = None     # payload JSON
+    path: str  # só o /caminho, sem base_url
+    method: HTTPMethod = HTTPMethod.GET
+    headers: dict[str, str] = field(default_factory=dict)
+    params: dict[str, str] | None = None  # query params: ?a=1&b=2
+    body: dict | None = None  # payload JSON
 
 
 @dataclass
 class HTTPResponse:
     status_code: int
-    headers:     dict[str, str]
-    body:        bytes
+    headers: dict[str, str]
+    body: bytes
 
     def json(self) -> dict:
         r"""Decodifica o body para um objeto."""

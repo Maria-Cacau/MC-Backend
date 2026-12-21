@@ -33,7 +33,6 @@ def _is_valid_date(value: str) -> bool:
 
 
 class _SheetsGuard:
-
     # ── Context managers ──────────────────────────────────────────────────
 
     @contextmanager
@@ -92,6 +91,7 @@ _guard = _SheetsGuard()
 
 # ── Decorators ────────────────────────────────────────────────────────────
 
+
 def handle_api(fn):
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
@@ -114,6 +114,10 @@ def handle_api(fn):
         # Timeout before ConnectionError: ConnectTimeout is both, and must stay a timeout.
         except requests.exceptions.Timeout as err:
             raise NetworkTimeoutError() from err
-        except (google.auth.exceptions.TransportError, requests.exceptions.ConnectionError) as err:
+        except (
+            google.auth.exceptions.TransportError,
+            requests.exceptions.ConnectionError,
+        ) as err:
             raise NetworkUnavailableError() from err
+
     return wrapper

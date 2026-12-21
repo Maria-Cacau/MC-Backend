@@ -5,7 +5,7 @@ from enum import Enum
 
 class DateFormat(str, Enum):
     BR_SHORT = "%d/%m/%y"
-    BR_FULL  = "%d/%m/%Y"
+    BR_FULL = "%d/%m/%Y"
 
 
 def to_datetime(value: str) -> datetime:
@@ -29,15 +29,15 @@ def normalize_date(val: str) -> str | None:
 
 def normalize_order_number(value: str) -> str:
     """Normaliza o número do pedido para o formato com vírgula usado na planilha (`26512,1`)."""
-    normalized = value.strip().replace('.', ',').replace('-', ',')
-    if ',' not in normalized:
-        normalized += ',0'
+    normalized = value.strip().replace(".", ",").replace("-", ",")
+    if "," not in normalized:
+        normalized += ",0"
     return normalized
 
 
 def normalize_header(header: str) -> str:
     """Título de coluna em minúsculas, com espaços e quebras de linha colapsados num espaço só."""
-    return re.sub(r'\s+', ' ', header).strip().lower()
+    return re.sub(r"\s+", " ", header).strip().lower()
 
 
 def to_dicts(header: list[str], rows: list[list]) -> list[dict]:
@@ -56,13 +56,13 @@ def to_ranges(row_numbers: list[int]) -> list[list[str]]:
             ranges.append(f"{start}:{end}")
             start = end = r
     ranges.append(f"{start}:{end}")
-    return [ranges[i:i + 100] for i in range(0, len(ranges), 100)]
+    return [ranges[i : i + 100] for i in range(0, len(ranges), 100)]
 
 
 def date_range(start: str, end: str) -> set[str]:
     """Retorna o conjunto de todas as datas (DD/MM/YYYY) entre start e end, inclusive."""
     d_start = to_datetime(start.strip())
-    d_end   = to_datetime(end.strip())
+    d_end = to_datetime(end.strip())
     dates, current = set(), d_start
     while current <= d_end:
         dates.add(current.strftime(DateFormat.BR_FULL))

@@ -13,7 +13,10 @@ class ConversionRepository:
         return order
 
     def mark(self, number: str, status: SheetStatus, sent_at: str = "") -> None:
-        data_source.update_order(number, {
-            SheetCols.META_STATUS: status.value,
-            SheetCols.META_SENT:   sent_at,
-        })
+        data_source.update_order(
+            number,
+            {
+                SheetCols.META_STATUS: status.value,
+                SheetCols.META_SENT: sent_at,
+            },
+        )

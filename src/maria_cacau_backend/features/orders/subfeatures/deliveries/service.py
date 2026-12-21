@@ -29,8 +29,7 @@ class DeliveriesService:
 
         counts = df[SheetCols.DELIVERY_TYPE].value_counts()
         deliveries = [
-            DeliveryTypeCount(type=str(t), count=int(c))
-            for t, c in counts.items()
+            DeliveryTypeCount(type=str(t), count=int(c)) for t, c in counts.items()
         ]
 
         return DeliveriesSummary(

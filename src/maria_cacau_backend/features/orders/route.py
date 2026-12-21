@@ -23,7 +23,7 @@ def check_connection():
 @orders_bp.get("/orders")
 def get_orders():
     start = request.args.get("start")
-    end   = request.args.get("end")
+    end = request.args.get("end")
     result = _service.get_by_period(start, end)
     return jsonify(OrdersMapper.to_response(result)), 200
 

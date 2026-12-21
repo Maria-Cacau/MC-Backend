@@ -18,11 +18,11 @@ class _SheetsViewModel:
     entre chamadas."""
 
     def __init__(self, client: gspread.Client, sheet_id: str) -> None:
-        self._client   = client
+        self._client = client
         self._sheet_id = sheet_id
         self._header: list[str] | None = None
         # Válidos apenas quando _header não é None; None quando a coluna não existe no header.
-        self._data_col:  int | None = None
+        self._data_col: int | None = None
         self._order_col: int | None = None
         self._worksheet: gspread.Worksheet | None = None
         # Linha de cada pedido já localizado (número normalizado → linha): evita reler a coluna
@@ -34,14 +34,18 @@ class _SheetsViewModel:
         # Abrir custa duas leituras de metadado (planilha e aba). O objeto não mantém conexão, só
         # o endereço da aba, então é reaproveitado — e descartado em erro da API (ex.: aba renomeada).
         if self._worksheet is None:
-            self._worksheet = self._client.open_by_key(self._sheet_id).worksheet(SheetTabs.DATABASE)
+            self._worksheet = self._client.open_by_key(self._sheet_id).worksheet(
+                SheetTabs.DATABASE
+            )
         return self._worksheet
 
     def prewarm(self) -> None:
         try:
             self._load_schema(self.database)
         except Exception as e:  # noqa: BLE001 - pré-aquecimento é só otimização: a falha reaparece na primeira leitura real.
-            runtime.observer.log(AppEvent.ERROR, msg=str(e), where='_SheetsViewModel.prewarm')
+            runtime.observer.log(
+                AppEvent.ERROR, msg=str(e), where="_SheetsViewModel.prewarm"
+            )
 
     def on_api_error(self) -> None:
         self._worksheet = None
@@ -57,9 +61,9 @@ class _SheetsViewModel:
 
         # `_header` por último: o prewarm roda fora do lock, e quem vê o cabeçalho carregado já
         # precisa encontrar os índices preenchidos.
-        self._data_col  = self._find_col(header, SheetCols.DELIVERY_DATE)
+        self._data_col = self._find_col(header, SheetCols.DELIVERY_DATE)
         self._order_col = self._find_col(header, SheetCols.ORDER)
-        self._header    = header
+        self._header = header
 
     @staticmethod
     def _find_col(header: list[str], name: str) -> int | None:
@@ -84,18 +88,19 @@ class _SheetsViewModel:
         """
         worksheet = self.database
         self._load_schema(worksheet)
-        header   = self._header
+        header = self._header
         date_col = self._data_col
 
         if date_col is None:
             raise SheetColumnNotFoundError(column=SheetCols.DELIVERY_DATE)
 
         # Passo 1: lê só a coluna de data e filtra os números das linhas alvo
-        normalized  = {utils.normalize_date(d) for d in dates}
-        col_values  = worksheet.col_values(date_col)
+        normalized = {utils.normalize_date(d) for d in dates}
+        col_values = worksheet.col_values(date_col)
 
         target_rows = [
-            idx for idx, val in enumerate(col_values[1:], start=2)
+            idx
+            for idx, val in enumerate(col_values[1:], start=2)
             if utils.normalize_date(val) in normalized
         ]
         if not target_rows:
@@ -151,27 +156,33 @@ class _SheetsViewModel:
         except Exception as exc:
             raise SheetWriteError(cause=exc) from exc
 
-    def _locate_for_write(self, worksheet: gspread.Worksheet, number: str, fields: list[str]) -> tuple[int, dict[str, int]]:
+    def _locate_for_write(
+        self, worksheet: gspread.Worksheet, number: str, fields: list[str]
+    ) -> tuple[int, dict[str, int]]:
         cols = self._cols_for(fields)
         if self._order_col is None:
             raise SheetColumnNotFoundError(column=SheetCols.ORDER)
 
         normalized = utils.normalize_order_number(number)
-        known      = self._rows.get(normalized)
-        checked    = {**cols, SheetCols.ORDER: self._order_col}
+        known = self._rows.get(normalized)
+        checked = {**cols, SheetCols.ORDER: self._order_col}
 
         ranges = [rowcol_to_a1(1, col) for col in checked.values()]
         if known is not None:
             ranges.append(rowcol_to_a1(known, self._order_col))
         cells = [self._single_value(vr) for vr in worksheet.batch_get(ranges)]
 
-        header_ok = all(self._canonical(cell) == name for name, cell in zip(checked, cells))
+        header_ok = all(
+            self._canonical(cell) == name for name, cell in zip(checked, cells)
+        )
         if not header_ok:
             self._header = None
             self._rows.clear()
             self._load_schema(worksheet)
             cols = self._cols_for(fields)
-        elif known is not None and utils.normalize_order_number(cells[-1]) == normalized:
+        elif (
+            known is not None and utils.normalize_order_number(cells[-1]) == normalized
+        ):
             return known, cols
 
         self._rows.pop(normalized, None)
@@ -205,8 +216,11 @@ class _SheetsViewModel:
         col_values = worksheet.col_values(self._order_col)
 
         target_row = next(
-            (idx for idx, val in enumerate(col_values[1:], start=2)
-             if utils.normalize_order_number(val) == normalized),
+            (
+                idx
+                for idx, val in enumerate(col_values[1:], start=2)
+                if utils.normalize_order_number(val) == normalized
+            ),
             None,
         )
         if target_row is not None:
@@ -218,10 +232,15 @@ class _SheetsViewModel:
         return rows[0] if rows else None
 
     def _row_is_order(self, row: list, normalized: str) -> bool:
-        return self._order_col is not None and utils.normalize_order_number(row[self._order_col - 1]) == normalized
+        return (
+            self._order_col is not None
+            and utils.normalize_order_number(row[self._order_col - 1]) == normalized
+        )
 
     @staticmethod
-    def _batch_get_rows(worksheet: gspread.Worksheet, target_rows: list[int], header_len: int) -> list[list]:
+    def _batch_get_rows(
+        worksheet: gspread.Worksheet, target_rows: list[int], header_len: int
+    ) -> list[list]:
         """Busca as linhas informadas, em batches de até 100 ranges, e normaliza o comprimento
         de cada uma para o do cabeçalho."""
         rows: list[list] = []
@@ -229,6 +248,10 @@ class _SheetsViewModel:
             for value_range in worksheet.batch_get(batch):
                 for row in value_range:
                     if len(row) > header_len:
-                        raise UnexpectedSheetStructureError(expected=header_len, got=len(row))
-                    rows.append((row + [""] * max(0, header_len - len(row)))[:header_len])
+                        raise UnexpectedSheetStructureError(
+                            expected=header_len, got=len(row)
+                        )
+                    rows.append(
+                        (row + [""] * max(0, header_len - len(row)))[:header_len]
+                    )
         return rows

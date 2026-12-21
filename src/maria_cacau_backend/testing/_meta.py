@@ -9,7 +9,9 @@ from typing import Any
 
 
 class _FakeResponse:
-    def __init__(self, status_code: int = 200, body: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self, status_code: int = 200, body: dict[str, Any] | None = None
+    ) -> None:
         self.status_code = status_code
         self.ok = status_code < 400
         self._body = {"events_received": 1} if body is None else body
@@ -23,7 +25,9 @@ _pending: list[Exception | _FakeResponse] = []
 _received: list[dict[str, Any]] = []
 
 
-def meta_error_response(status_code: int, code: int, message: str = "erro simulado") -> _FakeResponse:
+def meta_error_response(
+    status_code: int, code: int, message: str = "erro simulado"
+) -> _FakeResponse:
     """Resposta de erro no formato da Graph API."""
     return _FakeResponse(status_code, {"error": {"code": code, "message": message}})
 

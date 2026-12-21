@@ -50,7 +50,11 @@ class _FakeWorksheet:
             rows = [self.row_values(r) for r in range(first, last + 1)]
         else:
             row, col = a1_to_rowcol(a1)
-            cell = self._grid[row - 1][col - 1] if row <= len(self._grid) and col <= len(self._grid[row - 1]) else ""
+            cell = (
+                self._grid[row - 1][col - 1]
+                if row <= len(self._grid) and col <= len(self._grid[row - 1])
+                else ""
+            )
             rows = [_trim([cell])]
         while rows and not rows[-1]:
             rows.pop()

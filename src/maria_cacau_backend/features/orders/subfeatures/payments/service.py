@@ -13,7 +13,7 @@ class PaymentsMapper:
     @staticmethod
     def to_response(orders: list[Order]) -> dict:
         return {
-            "total":  len(orders),
+            "total": len(orders),
             "orders": [dataclasses.asdict(o) for o in orders],
         }
 

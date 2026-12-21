@@ -11,14 +11,17 @@ from ._usage import track_api_usage
 from ._viewmodel import _SheetsViewModel
 from .errors._handler import _guard
 
-_SCOPES = ["https://www.googleapis.com/auth/spreadsheets"] # Leitura e escrita: a conversão grava Meta Status e Meta Dt Envio.
+_SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets"
+]  # Leitura e escrita: a conversão grava Meta Status e Meta Dt Envio.
 
 
 def _create_client(credentials: dict) -> gspread.Client:
     if runtime.environment is Environment.TEST:
         from ..testing import create_sheets_client
+
         return create_sheets_client()
-    creds  = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
+    creds = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
     client = gspread.authorize(creds)
     track_api_usage(client.http_client)
     return client
@@ -29,9 +32,9 @@ class GoogleSheetsDataSource:
 
     def __init__(self) -> None:
         self._client: gspread.Client | None = None
-        self._sheet_id: str | None          = None
-        self._vm: _SheetsViewModel | None   = None
-        self._lock                          = threading.Lock()
+        self._sheet_id: str | None = None
+        self._vm: _SheetsViewModel | None = None
+        self._lock = threading.Lock()
 
     ### Protocol
 
@@ -47,11 +50,11 @@ class GoogleSheetsDataSource:
 
     def clear_credentials(self) -> None:
         self._client = None
-        self._vm     = None
+        self._vm = None
 
     def clear_sheet(self) -> None:
         self._sheet_id = None
-        self._vm       = None
+        self._vm = None
 
     def set_sheet(self, sheet_id: str) -> None:
         _guard.validate_sheet_id(sheet_id)

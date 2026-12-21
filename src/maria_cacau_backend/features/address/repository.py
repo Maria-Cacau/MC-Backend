@@ -8,12 +8,13 @@ from ..._runtime import Environment, runtime
 from .errors import ZipLookupUnavailableError, ZipNotFoundError
 
 _VIACEP_URL = "https://viacep.com.br/ws/{}/json/"
-_TIMEOUT    = (5, 5)
+_TIMEOUT = (5, 5)
 
 
 def _get(url: str, timeout: tuple[float, float]) -> requests.Response:
     if runtime.environment is Environment.TEST:
         from ...testing import fake_viacep_get
+
         return fake_viacep_get(url, timeout=timeout)
     return requests.get(url, timeout=timeout)
 

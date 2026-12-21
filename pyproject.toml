@@ -43,9 +43,3 @@ packages = ["src/maria_cacau_backend"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-
-[tool.ruff.lint.isort]
-known-first-party = ["maria_cacau_backend"]
-
-[tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]

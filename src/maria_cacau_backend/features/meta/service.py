@@ -8,13 +8,15 @@ class MetaService:
     def connect(self, access_token: object, settings: object) -> None:
         if not isinstance(settings, dict):
             raise CredentialsFormatError()
-        dataset_id      = settings.get("dataset_id")
+        dataset_id = settings.get("dataset_id")
         test_event_code = settings.get("test_event_code")
         if not _is_filled(access_token) or not _is_filled(dataset_id):
             raise CredentialsFormatError()
         if test_event_code is not None and not isinstance(test_event_code, str):
             raise CredentialsFormatError()
-        meta_session.set(MetaCredentials(access_token, dataset_id, test_event_code or None))
+        meta_session.set(
+            MetaCredentials(access_token, dataset_id, test_event_code or None)
+        )
 
     def disconnect(self) -> None:
         meta_session.clear()

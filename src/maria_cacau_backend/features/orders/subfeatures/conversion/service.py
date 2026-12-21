@@ -48,4 +48,6 @@ class ConversionService:
 
         # Só grava depois da resposta da Meta — gravar antes marcaria como enviado algo que não foi.
         status = SheetStatus.TESTE if test_mode else SheetStatus.ENVIADO
-        self._repo.mark(number, status, datetime.now(TIMEZONE).strftime(DateFormat.BR_FULL))
+        self._repo.mark(
+            number, status, datetime.now(TIMEZONE).strftime(DateFormat.BR_FULL)
+        )

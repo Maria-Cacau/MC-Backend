@@ -3,12 +3,12 @@ from typing import Protocol
 
 
 class Environment(StrEnum):
-    PROD = 'prod'
-    TEST = 'test'
+    PROD = "prod"
+    TEST = "test"
 
 
 class AppEvent(Enum):
-    ERROR = 'ERROR'
+    ERROR = "ERROR"
 
 
 class Observer(Protocol):
@@ -23,11 +23,11 @@ class _NoOpObserver:
 class _Runtime:
     def __init__(self) -> None:
         self.environment: Environment = Environment.PROD
-        self.observer: Observer       = _NoOpObserver()
+        self.observer: Observer = _NoOpObserver()
 
     def configure(self, environment: Environment, observer: Observer | None) -> None:
         self.environment = environment
-        self.observer    = observer if observer is not None else _NoOpObserver()
+        self.observer = observer if observer is not None else _NoOpObserver()
 
 
 runtime = _Runtime()
