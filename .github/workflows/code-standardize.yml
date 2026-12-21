@@ -21,5 +21,7 @@ jobs:
     permissions:
       contents: write
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/code-standardize.yml@v3
+    with:
+      format: true
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
