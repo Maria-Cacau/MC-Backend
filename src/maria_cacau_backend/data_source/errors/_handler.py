@@ -28,8 +28,8 @@ from ._errors import (
 )
 
 
-def _is_valid_date(value: str) -> bool:
-    return normalize_date(value) is not None
+def _is_valid_date(value: str | None) -> bool:
+    return value is not None and normalize_date(value) is not None
 
 
 class _SheetsGuard:

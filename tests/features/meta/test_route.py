@@ -3,7 +3,7 @@
 Cenários:
 - `PUT /meta` válido: 204 sem corpo e a credencial fica na sessão, com e sem `test_event_code`;
 - corpo inválido: 422 `DS04` com os textos fixos e a credencial anterior intacta (token em branco ou
-  ausente, `dataset_id` em branco ou ausente, `settings` que não é objeto ou ausente, corpo vazio,
+  ausente, `dataset_id` em branco ou ausente, `settings` que não é objeto ou ausente, corpo vazio ou que não é objeto,
   `test_event_code` de tipo errado);
 - `DELETE /meta`: 204 sem corpo e a sessão fica vazia, com ou sem credencial antes;
 - as rotas não dependem da planilha: respondem sem fonte de dados conectada.
@@ -22,7 +22,7 @@ from maria_cacau_backend.features.meta.session import MetaCredentials
 PREVIOUS = MetaCredentials("token-antigo", "111", "TEST1")
 
 
-def put_meta(body: dict | None) -> HTTPResponse:
+def put_meta(body: dict | list | str | None) -> HTTPResponse:
     return BackendServer(Environment.TEST).execute(
         HTTPRequest(path="/meta", method=HTTPMethod.PUT, body=body)
     )
@@ -84,10 +84,12 @@ class TestMetaRoutePut:
             },
             {},
             None,
+            ["token-novo"],
+            "token-novo",
         ],
     )
     def test_invalid_body_answers_422_and_keeps_previous_credentials(
-        self, body: dict | None
+        self, body: dict | list | str | None
     ) -> None:
         """Corpo inválido: 422 `DS04` e a credencial que já estava na sessão continua."""
         # Given
