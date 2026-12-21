@@ -15,7 +15,14 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "flask",
+    "gspread",
+    "google-auth",
+    "pandas",
+    "requests",
+    "tzdata; sys_platform == 'win32'",
+]
 
 [project.urls]
 Repository = "https://github.com/Maria-Cacau/MC-Backend"
