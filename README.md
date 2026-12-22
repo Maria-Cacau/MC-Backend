@@ -13,6 +13,7 @@ processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https:
 | `redocly.yaml` | Regras do lint da spec |
 | `docs/api/index.html` | Página da referência (Scalar), publicada no Pages a cada release |
 | `tests/` | Testes unitários |
+| `tools/sheet/` | Gerador da planilha de teste no Google ([README](tools/sheet/README.md)); não é instalado com o pacote |
 | `graphify-out/` | Grafo do código (`graph.json`, `GRAPH_REPORT.md`), atualizado pelo bot no PR |
 
 ## CI

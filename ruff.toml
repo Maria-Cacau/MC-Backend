@@ -83,3 +83,4 @@ max-statements = 50
     "N802",    # dublê repete o nome de método do Qt
 ]
 "{tools,scripts}/**" = ["T20"]  # ferramenta de terminal
+"tools/sheet/access.py" = ["S603"]  # comando fixo do chaveiro
