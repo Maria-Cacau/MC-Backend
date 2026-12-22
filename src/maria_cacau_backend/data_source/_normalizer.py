@@ -31,7 +31,13 @@ class SheetNormalizer:
 
     @classmethod
     def _rename_keys(cls, rows: list[dict]) -> list[dict]:
-        return [{cls._RENAMES.get(k, k): v for k, v in row.items()} for row in rows]
+        # Planilha com o título já corrigido: a coluna certa existe, e o nome torto é outra coluna.
+        renames = {
+            wrong: right
+            for wrong, right in cls._RENAMES.items()
+            if right not in rows[0]
+        }
+        return [{renames.get(k, k): v for k, v in row.items()} for row in rows]
 
     @classmethod
     def _fix_prod4(cls, rows: list[dict]) -> list[dict]:
