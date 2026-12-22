@@ -3,6 +3,7 @@
 Cenários:
 - título alternativo conhecido ("data postagem") vira "data", mantendo o valor;
 - títulos com erro conhecido da planilha ("valor pg 1", "data 6ªpgto");
+- planilha com os títulos já corrigidos: a data da 3ª e a da 6ª parcela não se misturam;
 - a coluna "-" depois do 3º produto vira "prod4", sem mexer nas demais;
 - planilha sem "prod3": linhas devolvidas como vieram;
 - lista vazia.
@@ -53,6 +54,17 @@ class TestSheetNormalizer:
         assert result == [
             {"valor pg1": "25,00", "data 3ªpgto": "01/12/2026", "valor pg2": "10,00"}
         ]
+
+    def test_correct_titles_are_not_overwritten(self) -> None:
+        """Com a coluna da 3ª data presente, "data 6ªpgto" é mesmo a 6ª, e não apaga a 3ª."""
+        # Given
+        rows = [{"data 3ªpgto": "10/12/2026", "data 6ªpgto": ""}]
+
+        # When
+        result = SheetNormalizer.normalize(rows)
+
+        # Then
+        assert result == [{"data 3ªpgto": "10/12/2026", "data 6ªpgto": ""}]
 
     def test_column_after_product_three_becomes_product_four(self) -> None:
         """A coluna do 4º produto tem título "-" na planilha: o nome vem da posição que segue o 3º produto."""
