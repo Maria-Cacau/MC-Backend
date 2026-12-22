@@ -39,7 +39,7 @@ jobs:
         with:
           skip-existing: true     # um re-run não pode falhar numa versão que já está no PyPI
 
-  # The API reference (Scalar) of the released spec, on the repository's GitHub Pages.
+  # The API reference (Scalar and Swagger UI) of the released spec, on the repository's GitHub Pages.
   api-docs:
     needs: release
     permissions:
@@ -52,5 +52,5 @@ jobs:
       released: ${{ needs.release.outputs.released }}
       tag: ${{ needs.release.outputs.tag }}
       install: ''
-      command: mkdir -p site && cp docs/api/index.html site/ && npx --yes @redocly/cli@2.97.0 bundle openapi.yaml -o site/openapi.yaml
+      command: mkdir -p site && cp -R docs/api/. site/ && npx --yes @redocly/cli@2.97.0 bundle openapi.yaml -o site/openapi.yaml
       site-dir: site
