@@ -2,14 +2,20 @@
 
 [![Version](https://img.shields.io/pypi/v/maria-cacau-backend?label=version&color=orange)](https://pypi.org/project/maria-cacau-backend/)
 ![Python](https://img.shields.io/badge/python-3.13+-blue?logo=python)
+[![Documentation](https://img.shields.io/badge/documentation-Scalar-8250df)](https://maria-cacau.github.io/MC-Backend/)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-brightgreen)](https://github.com/Maria-Cacau/MC-Backend/blob/main/LICENSE)
 
-Backend do app da Maria Cacau: lê a planilha de pedidos, calcula as entregas e os pagamentos, e envia vendas
-para a Meta. É um pacote Python que o app chama no próprio processo, sem servidor.
+Backend dos serviços da Maria Cacau: lê a planilha de pedidos, calcula as entregas e os pagamentos, e envia vendas
+para a Meta.
+
+> [!IMPORTANT]
+> É um backend **local e modularizado**: um pacote Python que roda dentro de quem o usa. Não há servidor nem API
+> online.
 
 <details>
 <summary>Índice</summary>
 
+- [Requisitos](#requisitos)
 - [Instalar](#instalar)
 - [Uso rápido](#uso-rápido)
 - [Rodar o código](#rodar-o-código)
@@ -17,9 +23,13 @@ para a Meta. É um pacote Python que o app chama no próprio processo, sem servi
 
 </details>
 
-## Instalar
+## Requisitos
 
-Precisa do Python 3.13 ou mais novo.
+| Ferramenta | Versão |
+|---|---|
+| Python | 3.13 ou mais novo |
+
+## Instalar
 
 ```bash
 pip install maria-cacau-backend
