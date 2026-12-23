@@ -40,7 +40,7 @@ npx --yes @redocly/cli lint openapi.yaml
 
 ## Dependências
 
-O CI instala as versões do `uv.lock`. O pacote publicado não usa o lock: quem instala segue o `pyproject.toml`.
+O CI do PR instala as versões do `uv.lock`. O pacote publicado não usa o lock: quem instala segue o `pyproject.toml`.
 
 ```bash
 # Depois de mudar uma dependência no pyproject.toml
