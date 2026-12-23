@@ -7,6 +7,7 @@ Cenários:
 - data inválida e período invertido recusados;
 - título alternativo da data chega com o nome canônico nas três buscas;
 - gravação só nas duas colunas do Meta, entre todas as colunas conhecidas;
+- cadastro: reservar e gravar um pedido ou uma reposição e lê-lo de volta, com as contas da planilha;
 - escolha do cliente: em produção autentica no Google com as credenciais e escopo certos, mede a cota e
   nunca usa a planilha falsa; em teste usa só a falsa e nunca o Google.
 
@@ -27,6 +28,8 @@ from maria_cacau_backend.data_source.errors._errors import (
     SheetFieldNotWritableError,
     SheetIdInvalidError,
 )
+from maria_cacau_backend.shared.models import NewPayment, ProductItem
+from tests.mocks.new_order import new_order
 from tests.mocks.sheet import SheetBuilder
 
 CREDENTIALS = {"type": "service_account"}
@@ -331,3 +334,49 @@ class TestCreateClient:
         assert spies.credentials_calls == []
         assert spies.authorize_calls == []
         assert spies.usage_calls == []
+
+
+class TestOrderCreation:
+    def test_written_order_is_read_back_with_the_sheet_totals(
+        self, source: GoogleSheetsDataSource
+    ) -> None:
+        """Total, conferência da soma e quanto falta saem das fórmulas; só a parcela paga abate."""
+        # Given
+        order = new_order(
+            products=[ProductItem("Bombom", 12, 100.5, 1206.0)],
+            payments=[
+                NewPayment("2026-12-01", 1000.0, "Pix", True),
+                NewPayment("2027-01-05", 200.0, "Pix", False),
+            ],
+            discount=10.0,
+            shipping=25.0,
+        )
+        number = source.reserve_order(order)
+
+        # When
+        source.write_order(number, order)
+        result = source.fetch_order_by_number(number)
+
+        # Then
+        assert number == "91010,0"
+        assert result["nome comprador"] == "Ana Souza"
+        assert result["data"] == "23/12/2026"
+        assert result["valor1"] == "1.206,00"
+        assert result["total"] == "1.221,00"
+        assert result["confere soma (zero)"] == "-21,00"
+        assert result["quanto falta pagar?"] == "-221,00"
+
+    def test_replacement_takes_the_suffix_of_the_original(
+        self, source: GoogleSheetsDataSource
+    ) -> None:
+        """A reposição de um pedido ocupa o número dele com o próximo sufixo."""
+        # Given
+        order = new_order()
+
+        # When
+        number = source.reserve_replacement("90001", order)
+        source.write_order(number, order)
+
+        # Then
+        assert number == "90001,1"
+        assert source.fetch_order_by_number(number)["nome comprador"] == "Ana Souza"
