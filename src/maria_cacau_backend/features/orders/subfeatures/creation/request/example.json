@@ -1,0 +1,45 @@
+{
+    "$schema": "./schema.json",
+    "source": "Instagram",
+    "customer": {
+        "name": "Ana Teste",
+        "phone": "(11) 90000-0001",
+        "cpf": "529.982.247-25",
+        "email": "ana@exemplo.com",
+        "relationship": "Mãe"
+    },
+    "receiver": {
+        "name": "Bia",
+        "gender": "Feminino",
+        "event": { "type": "Aniversário", "date": "2027-01-10" }
+    },
+    "customization": { "label_name": "Bia", "label_theme": "Safari", "box_name": "Bia", "box_art": "Rosa" },
+    "products": [
+        { "name": "Bombom", "quantity": 10, "price": 3.5 },
+        { "name": "Trufa especial", "quantity": 2, "price": 5.0 }
+    ],
+    "financial": {
+        "discount": 5.0,
+        "surcharge": 0.0,
+        "shipping": 20.0,
+        "total": 60.0,
+        "pay_on_pickup": false,
+        "payments": [{ "date": "2026-12-22", "amount": 30.0, "type": "Inter", "confirmed": true }]
+    },
+    "delivery": {
+        "date": "2027-01-08",
+        "type": "MOTOBOY",
+        "recipient": { "name": "Ana Teste" },
+        "address": {
+            "zip": "01310-100",
+            "street": "Avenida Paulista",
+            "number": "1000",
+            "complement": "Apto 4",
+            "neighborhood": "Bela Vista",
+            "city": "São Paulo",
+            "state": "SP"
+        },
+        "factory_notes": null,
+        "motoboy_info": null
+    }
+}

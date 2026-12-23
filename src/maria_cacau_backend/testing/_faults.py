@@ -1,6 +1,8 @@
 """Falhas programadas da planilha falsa: a próxima leitura levanta a exceção dada, a mesma que o
 cliente real levanta, e o tratamento de erro do app roda de verdade. Desligado por padrão.
 
+A gravação de um pedido novo tem fila própria, porque vem depois de leituras que precisam passar.
+
 Cada falha vale para uma leitura só, qualquer que seja a thread que a faça: telas que leem em
 paralelo (a planilha serializa as leituras num lock) têm a falha em exatamente uma delas, e a
 consulta termina com o erro depois de as duas acabarem."""
@@ -10,6 +12,7 @@ import threading
 _lock = threading.Lock()
 _pending: list[Exception] = []
 _pending_connect: list[Exception] = []
+_pending_write: list[Exception] = []
 
 
 def fail_next_read(error: Exception) -> None:
@@ -24,12 +27,21 @@ def fail_next_connect(error: Exception) -> None:
         _pending_connect.append(error)
 
 
-def reset_faults() -> int:
-    """Descarta as falhas que nenhuma leitura ou conexão consumiu e devolve quantas eram."""
+def fail_next_write(error: Exception) -> None:
+    """A próxima gravação dos dados de um pedido levanta a exceção dada. A reserva do número não
+    conta: ela falha por `fail_next_read`."""
     with _lock:
-        left = len(_pending) + len(_pending_connect)
+        _pending_write.append(error)
+
+
+def reset_faults() -> int:
+    """Descarta as falhas que nenhuma leitura, gravação ou conexão consumiu e devolve quantas
+    eram."""
+    with _lock:
+        left = len(_pending) + len(_pending_connect) + len(_pending_write)
         _pending.clear()
         _pending_connect.clear()
+        _pending_write.clear()
     return left
 
 
@@ -43,5 +55,12 @@ def raise_pending() -> None:
 def raise_pending_connect() -> None:
     with _lock:
         error = _pending_connect.pop(0) if _pending_connect else None
+    if error is not None:
+        raise error
+
+
+def raise_pending_write() -> None:
+    with _lock:
+        error = _pending_write.pop(0) if _pending_write else None
     if error is not None:
         raise error

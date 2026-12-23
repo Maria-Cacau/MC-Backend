@@ -5,6 +5,7 @@ import gspread
 from google.oauth2.service_account import Credentials
 
 from .._runtime import Environment, runtime
+from ..shared.models import NewOrder
 from . import _utils as utils
 from ._normalizer import SheetNormalizer
 from ._usage import track_api_usage
@@ -85,6 +86,18 @@ class GoogleSheetsDataSource:
         _guard.validate_writable_fields(fields)
         with self._lock:
             self._vm.update_order(number, fields)
+
+    def reserve_order(self, order: NewOrder) -> str:
+        with self._lock:
+            return self._vm.reserve(order)
+
+    def reserve_replacement(self, number: str, order: NewOrder) -> str:
+        with self._lock:
+            return self._vm.reserve(order, original=number)
+
+    def write_order(self, number: str, order: NewOrder) -> None:
+        with self._lock:
+            self._vm.write_order(number, order)
 
     ### Interno
 

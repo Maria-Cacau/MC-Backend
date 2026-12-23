@@ -1,14 +1,17 @@
 """`_Runtime`: ambiente e observador que o app entrega ao back ao criar o `BackendServer`.
 
 Cenários:
-- runtime novo: ambiente de produção e observador que descarta tudo;
+- runtime novo: ambiente de produção, sem pasta de pendentes e observador que descarta tudo;
 - `configure` troca ambiente e observador; eventos chegam ao observador dado, com os dados;
 - observador ausente volta ao que descarta, sem levantar erro e sem entregar ao anterior;
-- `BackendServer` configura o runtime: sem argumentos é produção e sem observador.
+- `BackendServer` configura o runtime: sem argumentos é produção e sem observador;
+- o `storage_dir` do `BackendServer` chega ao runtime, e sem ele a pasta anterior é esquecida.
 
 Fora deste arquivo: o que cada serviço registra (testes do serviço) e a escolha do cliente por ambiente
 (testes dos repositórios).
 """
+
+from pathlib import Path
 
 import pytest
 
@@ -25,6 +28,7 @@ class TestRuntime:
 
         # Then
         assert fresh.environment is Environment.PROD
+        assert fresh.storage_dir is None
         assert fresh.observer.log(AppEvent.ERROR, detail="x") is None
 
     @pytest.mark.parametrize("environment", [Environment.PROD, Environment.TEST])
@@ -94,3 +98,19 @@ class TestRuntimeConfiguredByServer:
         # Then
         assert runtime.environment is Environment.TEST
         assert runtime.observer is spy
+
+    @pytest.mark.parametrize("name", ["pedidos", "outra"])
+    def test_server_passes_the_storage_dir(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+    ) -> None:
+        """A pasta dada fica; um servidor sem pasta volta ao padrão."""
+        # Given
+        monkeypatch.setattr(runtime, "storage_dir", None)
+
+        # When
+        BackendServer(Environment.TEST, storage_dir=tmp_path / name)
+        given = runtime.storage_dir
+        BackendServer(Environment.TEST)
+
+        # Then
+        assert (given, runtime.storage_dir) == (tmp_path / name, None)

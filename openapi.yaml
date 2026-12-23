@@ -20,7 +20,7 @@ tags:
   - name: Meta
     description: Credenciais da API de Conversões da Meta. Ficam só em memória.
   - name: Pedidos
-    description: Pedidos lidos da planilha, por período ou por número.
+    description: Pedidos da planilha, lidos por período ou por número, e o cadastro.
   - name: Entregas
     description: Resumo das entregas de um dia, por tipo.
   - name: Pagamentos
@@ -387,6 +387,142 @@ paths:
                   value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
         "500":
           $ref: "#/components/responses/ServerError"
+    post:
+      tags: [Pedidos]
+      operationId: createOrder
+      summary: Cadastrar um pedido
+      description: |
+        Valida o pedido, reserva o próximo número na planilha e grava. Se a gravação falhar duas vezes, o número
+        fica reservado e o pedido pendente, para `POST /orders/{number}/retry`.
+      requestBody: &newOrder
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: src/maria_cacau_backend/features/orders/subfeatures/creation/request/schema.json
+            example:
+              source: Instagram
+              customer: {name: Ana Teste, phone: (11) 90000-0001, cpf: 529.982.247-25, email: ana@exemplo.com, relationship: Mãe}
+              receiver: {name: Bia, gender: Feminino, event: {type: Aniversário, date: "2027-01-10"}}
+              customization: {label_name: Bia, label_theme: Safari, box_name: Bia, box_art: Rosa}
+              products:
+                - {name: Bombom, quantity: 10, price: 3.5}
+                - {name: Trufa especial, quantity: 2, price: 5.0}
+              financial:
+                discount: 5.0
+                surcharge: 0.0
+                shipping: 20.0
+                total: 60.0
+                pay_on_pickup: false
+                payments:
+                  - {date: "2026-12-22", amount: 30.0, type: Inter, confirmed: true}
+              delivery:
+                date: "2027-01-08"
+                type: MOTOBOY
+                recipient: {name: Ana Teste}
+                address: {zip: 01310-100, street: Avenida Paulista, number: "1000", complement: Apto 4, neighborhood: Bela Vista, city: São Paulo, state: SP}
+      responses:
+        "201":
+          description: "Pedido gravado."
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/subfeatures/creation/response/schema.json
+              example: {number: "26904,0"}
+        "401": &unauthorized
+          description: "Sessão recusada pelo Google."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS08:
+                  value: {"code": "DS08", "user_message": "Sessão expirada. Reconecte as credenciais.", "dev_message": "Google OAuth token has expired."}
+        "403": &forbidden
+          description: "Sem permissão para acessar a planilha."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS11:
+                  value: {"code": "DS11", "user_message": "Sem permissão para acessar a planilha.", "dev_message": "Access to the spreadsheet was denied."}
+        "404":
+          description: "Planilha não encontrada."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+        "422": &invalidOrder
+          description: "Pedido inválido ou que não cabe na planilha. Nenhum número é reservado."
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Error"
+                  - type: object
+                    properties:
+                      fields:
+                        type: array
+                        description: Só no NP01, com todos os campos inválidos.
+                        items:
+                          type: object
+                          required: [field, message]
+                          properties:
+                            field: {type: string}
+                            message: {type: string}
+              examples:
+                NP01:
+                  value: {"code": "NP01", "user_message": "Confira os campos do pedido.", "dev_message": "One or more order fields are missing or invalid.", "fields": [{"field": "customer.phone", "message": "Campo obrigatório"}, {"field": "products[0].quantity", "message": "Use um número inteiro maior que zero"}]}
+                DS23:
+                  value: {"code": "DS23", "user_message": "A planilha só comporta 6 parcelas por pedido.", "dev_message": "The order has more payments than the sheet has columns for."}
+        "429": &quota
+          description: "Cota de requisições da planilha atingida."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS14:
+                  value: {"code": "DS14", "user_message": "Limite de requisições atingido. Tente em alguns minutos.", "dev_message": "Google Sheets API quota exceeded."}
+        "502": &badGateway
+          description: "Pedido pendente, ou falha antes de reservar o número."
+          content:
+            application/json:
+              schema: &pendingError
+                allOf:
+                  - $ref: "#/components/schemas/Error"
+                  - type: object
+                    properties:
+                      number:
+                        type: string
+                        description: Só no NP02, o número reservado.
+              examples:
+                NP02:
+                  value: {"code": "NP02", "user_message": "O número foi reservado, mas o pedido ficou pendente. Tente gravar de novo.", "dev_message": "Order number reserved, but the order could not be written.", "number": "26904,0"}
+                DS15:
+                  value: {"code": "DS15", "user_message": "Resposta inesperada da API.", "dev_message": "Unexpected API response."}
+                DS19:
+                  value: {"code": "DS19", "user_message": "A planilha não tem a coluna esperada. Confirme com quem administra.", "dev_message": "Expected column header not found in the sheet."}
+        "503": &unavailable
+          description: "Sem internet ou planilha não configurada."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+        "504": &timeout
+          description: "A conexão com a planilha demorou demais."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS07:
+                  value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
   /orders/{number}:
     get:
       tags: [Pedidos]
@@ -475,6 +611,106 @@ paths:
               examples:
                 DS07:
                   value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders/{number}/retry:
+    post:
+      tags: [Pedidos]
+      operationId: retryOrder
+      summary: Terminar um pedido pendente
+      description: Grava na linha já reservada o pedido que ficou pendente. Sem corpo.
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Número devolvido pelo NP02.
+          schema:
+            type: string
+          examples:
+            comVirgula: {value: "26904,0"}
+      responses:
+        "201":
+          description: "Pedido gravado."
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/subfeatures/creation/response/schema.json
+              example: {number: "26904,0"}
+        "404":
+          description: "Não há pedido pendente com esse número."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                NP03:
+                  value: {"code": "NP03", "user_message": "Não há pedido pendente com esse número.", "dev_message": "No pending order stored for this number."}
+        "502":
+          description: "A gravação falhou de novo; o pedido continua pendente."
+          content:
+            application/json:
+              schema: *pendingError
+              examples:
+                NP02:
+                  value: {"code": "NP02", "user_message": "O número foi reservado, mas o pedido ficou pendente. Tente gravar de novo.", "dev_message": "Order number reserved, but the order could not be written.", "number": "26904,0"}
+        "503":
+          description: "Planilha não configurada."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders/{number}/replacements:
+    post:
+      tags: [Pedidos]
+      operationId: createReplacement
+      summary: Cadastrar uma reposição
+      description: Igual a `POST /orders`, com o número do pedido original e o próximo sufixo. O sufixo 9 é pulado.
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Número do pedido original; o sufixo não importa.
+          schema:
+            type: string
+          examples:
+            comVirgula: {value: "26904,0"}
+      requestBody: *newOrder
+      responses:
+        "201":
+          description: "Reposição gravada."
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/subfeatures/creation/response/schema.json
+              example: {number: "26904,1"}
+        "401": *unauthorized
+        "403": *forbidden
+        "404":
+          description: "Pedido original ou planilha não encontrados."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS22:
+                  value: {"code": "DS22", "user_message": "Pedido não encontrado na planilha.", "dev_message": "Order number not found."}
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+        "409":
+          description: "O pedido não tem mais sufixo de reposição."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS24:
+                  value: {"code": "DS24", "user_message": "Este pedido já atingiu o limite de reposições.", "dev_message": "No replacement suffix left for this order number."}
+        "422": *invalidOrder
+        "429": *quota
+        "502": *badGateway
+        "503": *unavailable
+        "504": *timeout
         "500":
           $ref: "#/components/responses/ServerError"
   /orders/deliveries:

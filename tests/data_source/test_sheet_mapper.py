@@ -57,6 +57,12 @@ TITLES = {
     "ADDRESS_ZIP": "cep",
     "FACTORY_NOTES": "obs fábrica",
     "MOTOBOY_INFO": "info motoboy",
+    "PLP_PRINTED": "plp/nf impressa",
+    "DISPATCHED": "despachado",
+    "NEXT_DAY": "d+1",
+    "TOTAL_CHECK": "confere soma (zero)",
+    "CLASSIC_LABEL_PRICE": "valor rótulo clássico",
+    "PRODUCTS_NOTE_TOTAL": "valor outro",
     "META_STATUS": "meta status",
     "META_SENT": "meta dt envio",
 }

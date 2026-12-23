@@ -20,6 +20,7 @@ class SheetCols(StrEnum):
     ORDER = "pedido"
     SOURCE = "como conheceu"
     TINY = "tiny"
+    PLP_PRINTED = "plp/nf impressa"
 
     # Comprador
     CUSTOMER_NAME = "nome comprador"
@@ -45,11 +46,16 @@ class SheetCols(StrEnum):
     SHIPPING = "$frete"
     TOTAL = "total"
     AMOUNT_PENDENT = "quanto falta pagar?"
+    TOTAL_CHECK = "confere soma (zero)"
+    CLASSIC_LABEL_PRICE = "valor rótulo clássico"
     PAY_ON_PICKUP = "vai pagar retira"
     PRODUCTS_NOTE = "outro espec."
+    PRODUCTS_NOTE_TOTAL = "valor outro"
 
     # Entrega
     DELIVERY_DATE = "data"
+    DISPATCHED = "despachado"
+    NEXT_DAY = "d+1"
     DELIVERY_TYPE = "modalidade"
     DELIVERY_RECEIVER_NAME = "destinatário"
     ADDRESS_STREET = "rua"

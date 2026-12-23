@@ -1,16 +1,69 @@
+import re
+
 import gspread
 from gspread.utils import rowcol_to_a1
 
 from .._runtime import AppEvent, runtime
+from ..shared.models import NewOrder
 from . import _utils as utils
+from ._order_row import order_cells, update_cell
 from .errors._errors import (
+    ApiUnexpectedResponseError,
     OrderNotFoundError,
     SheetColumnNotFoundError,
     SheetWriteError,
+    TooManyReplacementsError,
     UnexpectedSheetStructureError,
 )
 from .errors._handler import handle_api
 from .sheet_mapper import COLUMN_ALIASES, SheetCols, SheetTabs
+
+_ORDER_NUMBER = re.compile(r"([0-9]+),([0-9])")
+_RESERVE_ATTEMPTS = 3
+# O sufixo 9 não entra na sequência das reposições.
+_SKIPPED_SUFFIX = 9
+
+
+def _parse_number(value: str) -> tuple[int, int] | None:
+    match = _ORDER_NUMBER.fullmatch(utils.normalize_order_number(value))
+    return (int(match[1]), int(match[2])) if match else None
+
+
+def _next_order_number(column: list[str]) -> str:
+    # Só sufixo 0: uma reposição vai para o fim da aba com o número de um pedido antigo, e seguir
+    # a partir dele repetiria um número já usado.
+    for value in reversed(column[1:]):
+        parsed = _parse_number(value)
+        if parsed and parsed[1] == 0:
+            return f"{parsed[0] + 1},0"
+    raise ApiUnexpectedResponseError(cause=ValueError("no order number to follow"))
+
+
+def _next_replacement_number(column: list[str], original: str) -> str:
+    target = _parse_number(original)
+    suffixes = [
+        parsed[1]
+        for parsed in map(_parse_number, column[1:])
+        if target and parsed and parsed[0] == target[0]
+    ]
+    if not suffixes:
+        raise OrderNotFoundError(number=original)
+    suffix = max((s for s in suffixes if s != _SKIPPED_SUFFIX), default=0) + 1
+    if suffix >= _SKIPPED_SUFFIX:
+        raise TooManyReplacementsError(number=original)
+    return f"{target[0]},{suffix}"
+
+
+def _delete_marker(number: str) -> dict:
+    lookup = {"metadataId": _marker_id(number)}
+    return {
+        "deleteDeveloperMetadata": {"dataFilter": {"developerMetadataLookup": lookup}}
+    }
+
+
+def _marker_id(number: str) -> int:
+    integer, suffix = _parse_number(number)
+    return integer * 10 + suffix
 
 
 class _SheetsViewModel:
@@ -155,6 +208,111 @@ class _SheetsViewModel:
             worksheet.batch_update(updates)
         except Exception as exc:
             raise SheetWriteError(cause=exc) from exc
+
+    @handle_api
+    def reserve(self, order: NewOrder, original: str | None = None) -> str:
+        """Grava só o número do pedido na primeira linha livre e o devolve.
+
+        O número vai junto com um marcador de id único por número: o Google recusa o segundo marcador
+        igual e a chamada inteira cai, então duas reservas não ficam com a mesma linha.
+        """
+        worksheet = self.database
+        self._reload_schema(worksheet)
+        # Montar a linha antes de reservar recusa o que não cabe sem deixar um número órfão.
+        order_cells(self._header, order, row=2)
+
+        taken, attempt = None, 0
+        while True:
+            attempt += 1
+            column = worksheet.col_values(self._order_col)
+            number = (
+                _next_order_number(column)
+                if original is None
+                else _next_replacement_number(column, original)
+            )
+            row = len(column) + 1
+            # O mesmo número de novo: o marcador sobrou de um número apagado à mão.
+            requests = [_delete_marker(number)] if number == taken else []
+            requests += self._reservation(worksheet, number, row)
+            try:
+                worksheet.spreadsheet.batch_update({"requests": requests})
+            except gspread.exceptions.APIError as error:
+                if attempt == _RESERVE_ATTEMPTS or "already exists" not in str(error):
+                    raise
+                taken = number
+                continue
+            if row > worksheet.row_count:
+                # A quantidade de linhas do objeto em cache não acompanha o que foi acrescentado.
+                self._worksheet = None
+            return number
+
+    @handle_api
+    def write_order(self, number: str, order: NewOrder) -> None:
+        """Grava valores e fórmulas na linha do número e remove o marcador, numa chamada só."""
+        worksheet = self.database
+        self._reload_schema(worksheet)
+        row = self._last_row_of(worksheet, number)
+        cells = order_cells(self._header, order, row)
+        self._check_owner(worksheet, number, order, row)
+        requests = [
+            update_cell(worksheet.id, row, col, value) for col, value in cells.items()
+        ]
+        requests.append(_delete_marker(number))
+        worksheet.spreadsheet.batch_update({"requests": requests})
+
+    def _check_owner(
+        self, worksheet: gspread.Worksheet, number: str, order: NewOrder, row: int
+    ) -> None:
+        """Um pendente antigo pode encontrar o número já usado por outro pedido (planilha trocada ou
+        linha preenchida à mão): gravar ali apagaria esse pedido."""
+        col = self._find_col(self._header, SheetCols.CUSTOMER_NAME)
+        cell = worksheet.batch_get([rowcol_to_a1(row, col)])[0]
+        if self._single_value(cell) not in ("", order.customer.name):
+            raise OrderNotFoundError(number=number)
+
+    def _last_row_of(self, worksheet: gspread.Worksheet, number: str) -> int:
+        """A última linha com o número: a reserva vai para o fim, e a planilha tem repetidos."""
+        normalized = utils.normalize_order_number(number)
+        column = worksheet.col_values(self._order_col)
+        for row in range(len(column), 1, -1):
+            if utils.normalize_order_number(column[row - 1]) == normalized:
+                return row
+        raise OrderNotFoundError(number=number)
+
+    def _reload_schema(self, worksheet: gspread.Worksheet) -> None:
+        """Relê o cabeçalho antes de cadastrar: a planilha é editada à mão, e um cabeçalho velho
+        gravaria na coluna errada."""
+        self._header = None
+        self._load_schema(worksheet)
+        if self._order_col is None:
+            raise SheetColumnNotFoundError(column=SheetCols.ORDER)
+
+    def _reservation(
+        self, worksheet: gspread.Worksheet, number: str, row: int
+    ) -> list[dict]:
+        requests = []
+        if row > worksheet.row_count:
+            requests.append(
+                {
+                    "appendDimension": {
+                        "sheetId": worksheet.id,
+                        "dimension": "ROWS",
+                        "length": row - worksheet.row_count,
+                    }
+                }
+            )
+        marker = {
+            "metadataId": _marker_id(number),
+            "metadataKey": "reserva",
+            "visibility": "DOCUMENT",
+            "location": {"sheetId": worksheet.id},
+        }
+        value = float(number.replace(",", "."))
+        return [
+            *requests,
+            {"createDeveloperMetadata": {"developerMetadata": marker}},
+            update_cell(worksheet.id, row, self._order_col, value),
+        ]
 
     def _locate_for_write(
         self, worksheet: gspread.Worksheet, number: str, fields: list[str]

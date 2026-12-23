@@ -1,5 +1,7 @@
 from typing import Protocol, runtime_checkable
 
+from ..shared.models import NewOrder
+
 
 @runtime_checkable
 class DataSourceProtocol(Protocol):
@@ -43,4 +45,17 @@ class DataSourceProtocol(Protocol):
 
         Só aceita chaves de `WRITABLE_COLS` (`sheet_mapper.py`) — nunca altera a coluna PEDIDO,
         nunca cria linha nova. Pedido não encontrado é erro, não é um create implícito."""
+        ...
+
+    def reserve_order(self, order: NewOrder) -> str:
+        """Ocupa o próximo número de pedido e o devolve, sem gravar o restante. Pedido que não cabe
+        na fonte de dados é recusado antes de ocupar o número."""
+        ...
+
+    def reserve_replacement(self, number: str, order: NewOrder) -> str:
+        """Como `reserve_order`, com o número da próxima reposição do pedido `number`."""
+        ...
+
+    def write_order(self, number: str, order: NewOrder) -> None:
+        """Grava o pedido no número já reservado. Pode ser repetido sem duplicar o pedido."""
         ...

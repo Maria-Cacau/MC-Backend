@@ -1,0 +1,10 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Created Order",
+    "description": "Resposta de POST /orders e de POST /orders/<pedido>/replacements.",
+    "type": "object",
+    "required": ["number"],
+    "properties": {
+        "number": { "type": "string", "description": "Número gerado, ex: 26904,0." }
+    }
+}
