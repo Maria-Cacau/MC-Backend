@@ -1,0 +1,116 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "NewOrder",
+    "description": "Corpo de POST /orders e de POST /orders/<pedido>/replacements. Campo opcional pode faltar ou ser null; campo desconhecido é ignorado.",
+    "type": "object",
+    "required": ["customer", "products", "financial", "delivery"],
+    "properties": {
+        "source": { "type": ["string", "null"], "description": "Como o cliente conheceu a loja." },
+
+        "customer": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+                "name":         { "type": "string", "minLength": 1 },
+                "phone":        { "type": ["string", "null"], "description": "Obrigatório, menos nas modalidades FABRICA, ENTREGA e CASA." },
+                "cpf":          { "type": ["string", "null"], "description": "CPF ou CNPJ, com dígitos verificadores válidos." },
+                "email":        { "type": ["string", "null"], "description": "E-mail válido." },
+                "relationship": { "type": ["string", "null"], "description": "Parentesco com o presenteado (ex: Mãe)." }
+            }
+        },
+
+        "receiver": {
+            "type": ["object", "null"],
+            "properties": {
+                "name":   { "type": ["string", "null"] },
+                "gender": { "type": ["string", "null"], "description": "ex: Feminino" },
+                "event": {
+                    "type": ["object", "null"],
+                    "properties": {
+                        "type": { "type": ["string", "null"], "description": "ex: Aniversário" },
+                        "date": { "type": ["string", "null"], "format": "date" }
+                    }
+                }
+            }
+        },
+
+        "customization": {
+            "type": ["object", "null"],
+            "properties": {
+                "label_name":  { "type": ["string", "null"] },
+                "label_theme": { "type": ["string", "null"] },
+                "box_name":    { "type": ["string", "null"] },
+                "box_art":     { "type": ["string", "null"] }
+            }
+        },
+
+        "products": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["name", "quantity", "price"],
+                "properties": {
+                    "name":     { "type": "string", "minLength": 1 },
+                    "quantity": { "type": "integer", "minimum": 1 },
+                    "price":    { "type": "number", "minimum": 0, "description": "Preço unitário." }
+                }
+            }
+        },
+
+        "financial": {
+            "type": "object",
+            "required": ["total"],
+            "properties": {
+                "discount":      { "type": ["number", "null"], "minimum": 0 },
+                "surcharge":     { "type": ["number", "null"], "minimum": 0 },
+                "shipping":      { "type": ["number", "null"], "minimum": 0 },
+                "total":         { "type": "number", "minimum": 0, "description": "Igual a produtos - desconto + acréscimo + frete, comparado em centavos." },
+                "pay_on_pickup": { "type": ["boolean", "null"] },
+                "payments": {
+                    "type": ["array", "null"],
+                    "description": "Parcelas. A soma pode ser diferente do total.",
+                    "items": {
+                        "type": "object",
+                        "required": ["date", "amount", "type"],
+                        "properties": {
+                            "date":      { "type": "string", "format": "date" },
+                            "amount":    { "type": "number", "minimum": 0 },
+                            "type":      { "type": "string", "minLength": 1, "description": "ex: Pix" },
+                            "confirmed": { "type": ["boolean", "null"] }
+                        }
+                    }
+                }
+            }
+        },
+
+        "delivery": {
+            "type": "object",
+            "required": ["date", "type", "recipient"],
+            "properties": {
+                "date": { "type": "string", "format": "date" },
+                "type": { "type": "string", "minLength": 1, "description": "Modalidade, ex: MOTOBOY." },
+                "recipient": {
+                    "type": "object",
+                    "required": ["name"],
+                    "properties": { "name": { "type": "string", "minLength": 1 } }
+                },
+                "address": {
+                    "type": ["object", "null"],
+                    "description": "Obrigatório, menos nas modalidades FABRICA, ENTREGA e CASA; nas outras, só complement é opcional.",
+                    "properties": {
+                        "zip":          { "type": ["string", "null"] },
+                        "street":       { "type": ["string", "null"] },
+                        "number":       { "type": ["string", "null"] },
+                        "complement":   { "type": ["string", "null"] },
+                        "neighborhood": { "type": ["string", "null"] },
+                        "city":         { "type": ["string", "null"] },
+                        "state":        { "type": ["string", "null"] }
+                    }
+                },
+                "factory_notes": { "type": ["string", "null"] },
+                "motoboy_info":  { "type": ["string", "null"] }
+            }
+        }
+    }
+}

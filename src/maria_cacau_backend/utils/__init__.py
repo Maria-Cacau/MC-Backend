@@ -1,5 +1,6 @@
 from .address import normalize_zip, split_city_state, state_from_zip
 from .dates import TIMEZONE, DateFormat, to_datetime
+from .documents import is_valid_cpf_cnpj
 from .numbers import normalize_decimal
 from .phone import normalize_phone
 from .text import strip_accents
@@ -7,6 +8,7 @@ from .text import strip_accents
 __all__ = [
     "TIMEZONE",
     "DateFormat",
+    "is_valid_cpf_cnpj",
     "normalize_decimal",
     "normalize_phone",
     "normalize_zip",

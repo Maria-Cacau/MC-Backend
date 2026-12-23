@@ -1,4 +1,5 @@
 from enum import Enum
+from pathlib import Path
 
 from flask import Flask, jsonify
 from flask import request as flask_request
@@ -65,8 +66,9 @@ class BackendServer:
         self,
         environment: Environment = Environment.PROD,
         observer: Observer | None = None,
+        storage_dir: Path | None = None,
     ) -> None:
-        runtime.configure(environment, observer)
+        runtime.configure(environment, observer, storage_dir)
 
     def execute(self, request: HTTPRequest) -> HTTPResponse:
         response = _client.open(

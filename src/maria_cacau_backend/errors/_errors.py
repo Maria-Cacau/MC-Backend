@@ -9,4 +9,9 @@ class BackendError(Exception):
             "code": self.code,
             "user_message": self.user_message,
             "dev_message": self.dev_message,
+            **self.details(),
         }
+
+    def details(self) -> dict:
+        """Chaves que um erro específico acrescenta ao corpo da resposta."""
+        return {}

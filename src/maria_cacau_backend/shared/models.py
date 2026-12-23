@@ -110,3 +110,29 @@ class Order:
     customization: Customization | None = None
     products_note: str | None = None
     meta: Meta | None = None
+
+
+@dataclass
+class NewPayment:
+    date: str  # aaaa-mm-dd
+    amount: float
+    type: str
+    confirmed: bool | None = None
+
+
+@dataclass
+class NewOrder:
+    """Pedido a cadastrar, ainda sem número. Datas em `aaaa-mm-dd`; `None` e texto vazio são campos
+    que ninguém informou."""
+
+    customer: Customer
+    receiver: Receiver
+    customization: Customization
+    products: list[ProductItem]
+    delivery: Delivery
+    payments: list[NewPayment]
+    source: str = ""
+    discount: float | None = None
+    surcharge: float | None = None
+    shipping: float | None = None
+    pay_on_pickup: bool | None = None

@@ -1,6 +1,6 @@
 """Public test doubles of the external services this module calls, for the consumers' tests."""
 
-from ._faults import fail_next_connect, fail_next_read, reset_faults
+from ._faults import fail_next_connect, fail_next_read, fail_next_write, reset_faults
 from ._meta import (
     fail_next_meta_post,
     fake_meta_post,
@@ -22,6 +22,7 @@ __all__ = [
     "fail_next_meta_post",
     "fail_next_read",
     "fail_next_viacep_get",
+    "fail_next_write",
     "fake_meta_post",
     "fake_viacep_get",
     "meta_error_response",

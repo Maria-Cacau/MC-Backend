@@ -21,6 +21,8 @@ from ..data_source.errors._errors import (
     SheetNotFoundError,
     SheetWriteError,
     TokenExpiredError,
+    TooManyPaymentsError,
+    TooManyReplacementsError,
     UnexpectedSheetStructureError,
 )
 from ._errors import BackendError
@@ -48,6 +50,8 @@ _HTTP_STATUS: dict[type[DataSourceError], int] = {
     SheetWriteError: 502,
     SheetFieldNotWritableError: 500,
     OrderNotFoundError: 404,
+    TooManyPaymentsError: 422,
+    TooManyReplacementsError: 409,
 }
 
 

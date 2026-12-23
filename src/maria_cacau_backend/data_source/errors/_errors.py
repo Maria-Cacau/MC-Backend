@@ -213,3 +213,23 @@ class OrderNotFoundError(DataSourceError):
     def __init__(self, number: str) -> None:
         super().__init__(f"{self.dev_message}: {number!r}")
         self.number = number
+
+
+class TooManyPaymentsError(DataSourceError):
+    code = "DS23"
+    user_message = "A planilha só comporta 6 parcelas por pedido."
+    dev_message = "The order has more payments than the sheet has columns for."
+
+    def __init__(self, count: int) -> None:
+        super().__init__(f"{self.dev_message}: {count}")
+        self.count = count
+
+
+class TooManyReplacementsError(DataSourceError):
+    code = "DS24"
+    user_message = "Este pedido já atingiu o limite de reposições."
+    dev_message = "No replacement suffix left for this order number."
+
+    def __init__(self, number: str) -> None:
+        super().__init__(f"{self.dev_message}: {number!r}")
+        self.number = number
