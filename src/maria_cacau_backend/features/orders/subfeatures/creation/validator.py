@@ -145,8 +145,8 @@ def parse_order(body: Any) -> NewOrder:
     surcharge = fields.number(financial, "financial.surcharge")
     shipping = fields.number(financial, "financial.shipping")
     total = fields.number(financial, "financial.total", required=True)
-    # Só confere a soma quando todas as parcelas dela são válidas.
-    if len(fields.errors) == before_sum:
+    # Só confere a soma quando todas as parcelas dela são válidas; o nome do produto não é uma.
+    if all(error.field.endswith(".name") for error in fields.errors[before_sum:]):
         expected = sum((Decimal(str(p.total)) for p in products), Decimal())
         expected += (surcharge or 0) - (discount or 0) + (shipping or 0)
         if _cents(expected) != _cents(total):
