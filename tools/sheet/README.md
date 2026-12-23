@@ -1,7 +1,7 @@
 # Planilha de teste
 
 Preenche planilhas no Google com os pedidos fictícios do app, para testar o app conectado como na loja. Nenhum dado
-é de cliente real.
+é de cliente real. Esta pasta não é instalada com o pacote.
 
 ```bash
 python -m tools.sheet fill               # escreve, ou devolve ao estado inicial

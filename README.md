@@ -1,31 +1,54 @@
 # MC-Backend
 
-Backend do app Maria Cacau como módulo Python, publicado no PyPI como `maria-cacau-backend`. O app chama as rotas em
-processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https://maria-cacau.github.io/MC-Backend/).
+[![Version](https://img.shields.io/pypi/v/maria-cacau-backend?label=version&color=orange)](https://pypi.org/project/maria-cacau-backend/)
+![Python](https://img.shields.io/badge/python-3.13+-blue?logo=python)
+[![Documentation](https://img.shields.io/badge/GitHub_Pages-documentation-8250df?logo=githubpages&logoColor=white)](https://maria-cacau.github.io/MC-Backend/)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-brightgreen)](https://github.com/Maria-Cacau/MC-Backend/blob/main/LICENSE)
 
-## Estrutura
+Backend dos serviços da Maria Cacau: lê a planilha de pedidos, calcula as entregas e os pagamentos, e envia vendas
+para a Meta.
 
-| Caminho | O que é |
+> [!IMPORTANT]
+> É um backend **local e modularizado**: um pacote Python que roda dentro de quem o usa. Não há servidor nem API
+> online.
+
+<details>
+<summary>Índice</summary>
+
+- [Requisitos](#requisitos)
+- [Instalar](#instalar)
+- [Uso rápido](#uso-rápido)
+- [Rodar o código](#rodar-o-código)
+- [Documentação](#documentação)
+
+</details>
+
+## Requisitos
+
+| Ferramenta | Versão |
 |---|---|
-| `src/maria_cacau_backend/` | Código do back |
-| `src/maria_cacau_backend/testing/` | Dublês públicos dos serviços externos (planilha, Meta, ViaCEP), para os testes do app |
-| `openapi.yaml` | Descrição OpenAPI 3.1 das rotas, escrita à mão; rota nova entra aqui junto com o código |
-| `redocly.yaml` | Regras do lint da spec |
-| `docs/api/` | Páginas da referência, publicadas no Pages a cada release: `index.html` (escolha), `scalar/` e `swagger/`, as duas lendo a mesma spec |
-| `tests/` | Testes unitários |
-| `tools/sheet/` | Gerador da planilha de teste no Google ([README](tools/sheet/README.md)); não é instalado com o pacote |
-| `graphify-out/` | Grafo do código (`graph.json`, `GRAPH_REPORT.md`), atualizado pelo bot no PR |
+| Python | 3.13 ou mais novo |
 
-## CI
+## Instalar
 
-| Workflow | Quando | O que faz |
-|---|---|---|
-| `pr.yml` | PR pronto para review | `module-pipeline`: título, auditoria, ruff, lint da spec, testes, evidência; `pipeline / Result` é o check exigido |
-| `release.yml` | Merge na `main` | Release pelo tipo do título, publicação no PyPI e da referência no Pages |
-| `code-standardize.yml` | PR pronto para a `main`, push em `epic/**` | Ordena os imports com o Ruff e atualiza o grafo, com commit do bot na própria branch |
-| `dev-release.yml` | Manual | Pre-release `X.Y.Z-dev.N` no GitHub, para testar no app antes da oficial |
+```bash
+pip install maria-cacau-backend
+```
 
-## Como rodar
+## Uso rápido
+
+```python
+from maria_cacau_backend import BackendServer, Environment, HTTPRequest
+
+server = BackendServer(Environment.TEST)  # dados fictícios, sem rede
+response = server.execute(HTTPRequest("/address/01001-000"))
+
+print(response.status_code, response.json()["city"])  # 200 São Paulo
+```
+
+Sem argumento, `BackendServer()` usa o ambiente de produção.
+
+## Rodar o código
 
 ```bash
 # Instala o pacote com as dependências de teste
@@ -34,18 +57,29 @@ python -m pip install -e ".[test]"
 # Roda os testes
 python -m pytest
 
-# Confere a spec
+# Confere a descrição da API
 npx --yes @redocly/cli lint openapi.yaml
 ```
 
-## Dependências
+## Documentação
 
-O CI do PR instala as versões do `uv.lock`. O pacote publicado não usa o lock: quem instala segue o `pyproject.toml`.
+- [Referência da API](https://maria-cacau.github.io/MC-Backend/): rotas, parâmetros, respostas e erros
+- [Maria-Cacau-Docs](https://github.com/Maria-Cacau/Maria-Cacau-Docs/blob/main/backend/overview.md): arquitetura e
+  como criar uma rota
+- [Planilha de teste](https://github.com/Maria-Cacau/MC-Backend/blob/main/tools/sheet/README.md): pedidos fictícios
+  no Google, para testar o app conectado
 
-```bash
-# Depois de mudar uma dependência no pyproject.toml
-uv lock
+## Autor
 
-# Para atualizar todas as versões
-uv lock --upgrade
-```
+<table>
+    <tr>
+        <td align="center">
+            <a href="https://github.com/Gui25Reis">
+                <img src="https://avatars1.githubusercontent.com/u/48360732" width="100px;" alt="Foto do Gui Reis no GitHub"/><br>
+                <sub>
+                    <b>Gui Reis</b>
+                </sub>
+            </a>
+        </td>
+    </tr>
+</table>
