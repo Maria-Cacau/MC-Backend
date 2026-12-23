@@ -5,6 +5,7 @@ Cenários:
 - corpo inválido ou ausente: 422 `NP01` sem reservar número;
 - reserva que falha responde o erro da fonte, sem pendente; mais de 6 parcelas idem;
 - gravação que falha duas vezes: 502 `NP02` com o número; o reenvio completa o mesmo número;
+- reposição além do último sufixo: 409 `DS24`;
 - reposição de pedido inexistente, reenvio sem pendente ou com número malformado;
 - fonte não configurada: 503 nas três rotas;
 - em produção o pendente vai para o `storage_dir` do `BackendServer` e outro processo o reenvia.
@@ -98,6 +99,19 @@ class TestCreationRoute:
         # Then
         assert (response.status_code, response.json()) == (201, {"number": "91010,1"})
         assert read_order("91010,1")["customer"]["name"] == "Bruna"
+
+    def test_replacement_past_the_last_suffix(self) -> None:
+        """Depois da oitava reposição não há sufixo livre: conflito."""
+        # Given
+        post("/orders", order_body())
+        for _ in range(8):
+            post("/orders/91010,0/replacements", order_body())
+
+        # When
+        response = post("/orders/91010,0/replacements", order_body())
+
+        # Then
+        assert outcome(response) == (409, "DS24")
 
     def test_replacement_of_unknown_order(self) -> None:
         """Original que não existe responde o 404 da fonte."""

@@ -1,7 +1,7 @@
 """`_Runtime`: ambiente e observador que o app entrega ao back ao criar o `BackendServer`.
 
 Cenários:
-- runtime novo: ambiente de produção e observador que descarta tudo;
+- runtime novo: ambiente de produção, sem pasta de pendentes e observador que descarta tudo;
 - `configure` troca ambiente e observador; eventos chegam ao observador dado, com os dados;
 - observador ausente volta ao que descarta, sem levantar erro e sem entregar ao anterior;
 - `BackendServer` configura o runtime: sem argumentos é produção e sem observador;
@@ -28,6 +28,7 @@ class TestRuntime:
 
         # Then
         assert fresh.environment is Environment.PROD
+        assert fresh.storage_dir is None
         assert fresh.observer.log(AppEvent.ERROR, detail="x") is None
 
     @pytest.mark.parametrize("environment", [Environment.PROD, Environment.TEST])

@@ -8,6 +8,7 @@ Cenários:
 - título alternativo da data chega com o nome canônico nas três buscas;
 - gravação só nas duas colunas do Meta, entre todas as colunas conhecidas;
 - cadastro: reservar e gravar um pedido ou uma reposição e lê-lo de volta, com as contas da planilha;
+  reserva, reposição e gravação rodam com o lock da fonte;
 - escolha do cliente: em produção autentica no Google com as credenciais e escopo certos, mede a cota e
   nunca usa a planilha falsa; em teste usa só a falsa e nunca o Google.
 
@@ -380,3 +381,37 @@ class TestOrderCreation:
         # Then
         assert number == "90001,1"
         assert source.fetch_order_by_number(number)["nome comprador"] == "Ana Souza"
+
+    @pytest.mark.parametrize(
+        ("method", "call"),
+        [
+            ("reserve", lambda source: source.reserve_order(new_order())),
+            (
+                "reserve",
+                lambda source: source.reserve_replacement("90001", new_order()),
+            ),
+            ("write_order", lambda source: source.write_order("91010,0", new_order())),
+        ],
+        ids=["reserve_order", "reserve_replacement", "write_order"],
+    )
+    def test_sheet_is_changed_while_holding_the_lock(
+        self,
+        source: GoogleSheetsDataSource,
+        monkeypatch: pytest.MonkeyPatch,
+        method: str,
+        call,
+    ) -> None:
+        """Duas threads não reservam nem gravam ao mesmo tempo."""
+        # Given
+        held: list[bool] = []
+        monkeypatch.setattr(
+            _SheetsViewModel,
+            method,
+            lambda *args, **kwargs: held.append(source._lock.locked()),
+        )
+
+        # When
+        call(source)
+
+        # Then
+        assert held == [True]

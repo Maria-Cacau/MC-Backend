@@ -190,6 +190,19 @@ class TestOrderCells:
         # Then
         assert result["Modalidade"] == "Retira"
 
+    def test_address_with_only_the_complement(self) -> None:
+        """Só o complemento entra; CEP, rua e cidade vazios não viram célula."""
+        # Given
+        address = Address("", "", "", "Bloco 12", "", "", "")
+        order = new_order(delivery=Delivery("2026-12-23", "Retira", "Ana", address))
+
+        # When
+        result = cells_by_title(order)
+
+        # Then
+        assert result["Compl."] == "Bloco 12"
+        assert not {"CEP", "Rua", "Cidade"} & set(result)
+
     @pytest.mark.parametrize(("answer", "cell"), [(True, 1), (False, 0)])
     def test_pay_on_pickup_is_one_or_zero(self, answer: bool, cell: int) -> None:
         """ "Não" é informação: grava 0."""

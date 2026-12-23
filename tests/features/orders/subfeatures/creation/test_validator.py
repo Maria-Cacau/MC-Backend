@@ -515,6 +515,7 @@ class TestParseOrderFormats:
             ("customer.email", "@exemplo.com", "E-mail inválido"),
             ("customer.email", "ana@@exemplo.com", "E-mail inválido"),
             ("customer.email", "ana maria@exemplo.com", "E-mail inválido"),
+            ("customer.email", "ana@exemplo.com x", "E-mail inválido"),
         ],
     )
     def test_invalid_document_or_email(
@@ -598,6 +599,20 @@ class TestParseOrderFormats:
 
         # Then
         assert errors == [("products[1]", "Objeto inválido")]
+
+    def test_product_after_a_bad_item_keeps_its_position(self) -> None:
+        """Um item que não é objeto não desloca o caminho do seguinte."""
+        # Given
+        body = order_body({"products.0": "x", "products.1.price": REMOVE})
+
+        # When
+        errors = errors_of(body)
+
+        # Then
+        assert errors == [
+            ("products[0]", "Objeto inválido"),
+            ("products[1].price", "Campo obrigatório"),
+        ]
 
     @pytest.mark.parametrize("body", [None, [], "pedido", 12])
     def test_body_that_is_not_an_object(self, body: object) -> None:
