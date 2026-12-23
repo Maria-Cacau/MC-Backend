@@ -22,7 +22,21 @@ Cenários de `update_order`:
 - cache da linha do pedido: a segunda busca do mesmo pedido lê só a linha; outro pedido ou linha trocada lê a
   coluna PEDIDO de novo; linha curta volta completa.
 
-Fora deste arquivo: erros do Google (cota, rede, aba renomeada) e a contagem de chamadas da cota.
+Cenários de `reserve`:
+- próximo número depois do último ",0", na linha seguinte ao último PEDIDO preenchido, só o número;
+- marcador e número num lote; recusa por marcador repetido tenta de novo (até 3), marcador órfão é apagado;
+  outro erro do Google sobe na hora;
+- reposição: próximo sufixo do original, sem contar o 9; sem sufixo livre (DS24) ou original ausente;
+- pedido que não cabe, coluna ausente ou aba sem pedido: nenhum número ocupado;
+- linhas criadas só quando a aba acaba.
+
+Cenários de `write_order`:
+- na última linha com o número, num lote com a remoção do marcador; repetir não duplica;
+- outro comprador na linha, número ausente, coluna ausente e recusa do Google: nada gravado;
+- cabeçalho relido antes de reservar e de gravar.
+
+Fora deste arquivo: erros de leitura do Google (rede, aba renomeada), a contagem de chamadas da cota e o
+encaixe do pedido nas colunas (`test_order_row.py`).
 """
 
 import pytest
@@ -30,11 +44,22 @@ import pytest
 from maria_cacau_backend.data_source import SheetCols
 from maria_cacau_backend.data_source._viewmodel import _SheetsViewModel
 from maria_cacau_backend.data_source.errors._errors import (
+    ApiQuotaExceededError,
+    ApiUnexpectedResponseError,
     OrderNotFoundError,
     SheetColumnNotFoundError,
     SheetWriteError,
+    TooManyPaymentsError,
+    TooManyReplacementsError,
     UnexpectedSheetStructureError,
 )
+from tests.mocks.google_sheet import (
+    SpreadsheetSpy,
+    StaleRowsSpreadsheet,
+    api_error,
+    cadastro_header,
+)
+from tests.mocks.new_order import new_order, payments
 from tests.mocks.sheet import SheetBuilder
 
 HEADER = ["Pedido", "Data", "Total", "Meta Status", "Meta Dt Envio"]
@@ -547,3 +572,454 @@ class TestUpdateOrder:
         with pytest.raises(SheetWriteError) as error:
             vm.update_order("90003", {"meta status": "Enviado"})
         assert error.value.cause is cause
+
+
+def cadastro(*numbers: str) -> SheetBuilder:
+    """Aba "Cadastro" com um pedido de "Outra Pessoa" por número, nas 92 colunas."""
+    header = cadastro_header()
+    rows = [[number, "", "", "", "Outra Pessoa"] for number in numbers]
+    return SheetBuilder([header, *rows])
+
+
+def snapshot(builder: SheetBuilder) -> list[list[str]]:
+    return [list(row) for row in builder.grid]
+
+
+def duplicate_marker() -> object:
+    return api_error("Developer metadata 910100 already exists.")
+
+
+class TestReserve:
+    def test_next_number_follows_the_last_order_not_a_replacement(self) -> None:
+        """Reposições e célula sem número no fim da aba não contam; só o número é gravado, depois delas."""
+        # Given
+        builder = cadastro("91009,0", "26512,0", "26512,1", "26512,2", "obs")
+        before = snapshot(builder)
+
+        # When
+        number = view_model(builder).reserve(new_order())
+
+        # Then
+        assert number == "26513,0"
+        assert builder.grid == [*before, ["26513,0"]]
+
+    def test_row_comes_after_the_last_filled_order_cell(self) -> None:
+        """Buraco no meio não é reaproveitado, e o que há nas outras colunas da linha fica."""
+        # Given
+        builder = cadastro("90001,0", "", "90002,0")
+        builder.grid.append(["", "nota solta"])
+
+        # When
+        view_model(builder).reserve(new_order())
+
+        # Then
+        assert builder.grid[2][0] == ""
+        assert builder.grid[4] == ["90003,0", "nota solta"]
+
+    def test_number_and_marker_go_in_one_batch(self) -> None:
+        """O marcador tem id único por número e vai junto da gravação do número."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = SpreadsheetSpy(builder)
+
+        # When
+        view_model(builder).reserve(new_order())
+
+        # Then
+        assert spy.bodies == [
+            [
+                {
+                    "createDeveloperMetadata": {
+                        "developerMetadata": {
+                            "metadataId": 910100,
+                            "metadataKey": "reserva",
+                            "visibility": "DOCUMENT",
+                            "location": {"sheetId": 0},
+                        }
+                    }
+                },
+                {
+                    "updateCells": {
+                        "start": {"sheetId": 0, "rowIndex": 2, "columnIndex": 0},
+                        "rows": [
+                            {"values": [{"userEnteredValue": {"numberValue": 91010.0}}]}
+                        ],
+                        "fields": "userEnteredValue",
+                    }
+                },
+            ]
+        ]
+
+    def test_two_reservations_do_not_share_a_row(self) -> None:
+        """Outra reserva entra entre a leitura e a gravação: o marcador recusa e a segunda leitura avança."""
+        # Given
+        builder = cadastro("90001,0")
+        spy = SpreadsheetSpy(builder)
+        other = view_model(builder)
+        others: list[str] = []
+        spy.before_next = lambda: others.append(other.reserve(new_order()))
+
+        # When
+        number = view_model(builder).reserve(new_order())
+
+        # Then
+        assert (others, number) == (["90002,0"], "90003,0")
+        assert [row[0] for row in builder.grid[2:]] == ["90002,0", "90003,0"]
+        assert "deleteDeveloperMetadata" not in spy.bodies[-1][0]
+
+    def test_marker_left_by_an_erased_number_is_removed(self) -> None:
+        """Número apagado à mão deixa o marcador: a nova tentativa o apaga no mesmo lote e usa o número."""
+        # Given
+        builder = cadastro("90001,0")
+        spy = SpreadsheetSpy(builder)
+        vm = view_model(builder)
+        vm.reserve(new_order())
+        builder.grid[2][0] = ""
+
+        # When
+        number = vm.reserve(new_order())
+
+        # Then
+        assert number == "90002,0"
+        assert builder.grid[2] == ["90002,0"]
+        assert spy.bodies[-1][0] == {
+            "deleteDeveloperMetadata": {
+                "dataFilter": {"developerMetadataLookup": {"metadataId": 900020}}
+            }
+        }
+        assert "createDeveloperMetadata" in spy.bodies[-1][1]
+
+    def test_third_attempt_still_reserves(self) -> None:
+        """Duas recusas por marcador repetido ainda deixam uma tentativa."""
+        # Given
+        builder = cadastro("91009,0")
+        SpreadsheetSpy(builder, errors=(duplicate_marker(), duplicate_marker()))
+
+        # When
+        number = view_model(builder).reserve(new_order())
+
+        # Then
+        assert number == "91010,0"
+        assert builder.grid[2] == ["91010,0"]
+
+    def test_gives_up_after_three_refusals(self) -> None:
+        """A terceira recusa vira erro e a planilha fica como estava."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = SpreadsheetSpy(
+            builder, errors=tuple(duplicate_marker() for _ in range(4))
+        )
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(ApiUnexpectedResponseError):
+            view_model(builder).reserve(new_order())
+        assert len(spy.bodies) == 3
+        assert builder.grid == before
+
+    @pytest.mark.parametrize(
+        ("status", "expected"),
+        [(400, ApiUnexpectedResponseError), (429, ApiQuotaExceededError)],
+    )
+    def test_other_google_errors_are_not_retried(
+        self, status: int, expected: type[Exception]
+    ) -> None:
+        """Só o marcador repetido é tentado de novo."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = SpreadsheetSpy(builder, errors=(api_error("Invalid range.", status),))
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(expected):
+            view_model(builder).reserve(new_order())
+        assert len(spy.bodies) == 1
+        assert builder.grid == before
+
+    @pytest.mark.parametrize("numbers", [(), ("26512,1", "obs")])
+    def test_without_an_order_to_follow_is_an_error(
+        self, numbers: tuple[str, ...]
+    ) -> None:
+        """Aba sem nenhum pedido original não inventa número."""
+        # Given
+        builder = cadastro(*numbers)
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(ApiUnexpectedResponseError):
+            view_model(builder).reserve(new_order())
+        assert builder.grid == before
+
+    def test_order_that_does_not_fit_takes_no_number(self) -> None:
+        """7 parcelas: DS23 antes de qualquer gravação."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = SpreadsheetSpy(builder)
+
+        # When / Then
+        with pytest.raises(TooManyPaymentsError):
+            view_model(builder).reserve(new_order(payments=payments(7)))
+        assert spy.bodies == []
+
+    @pytest.mark.parametrize("title", ["Pedido", "Total"])
+    def test_missing_column_takes_no_number(self, title: str) -> None:
+        """Sem a coluna do número, ou uma que o pedido usa, nada é gravado."""
+        # Given
+        builder = cadastro("91009,0")
+        builder.grid[0][builder.grid[0].index(title)] = "?"
+        spy = SpreadsheetSpy(builder)
+
+        # When / Then
+        with pytest.raises(SheetColumnNotFoundError) as error:
+            view_model(builder).reserve(new_order())
+        assert error.value.column == title.lower()
+        assert spy.bodies == []
+
+    def test_header_is_read_again(self) -> None:
+        """Coluna inserida com o app aberto: o número vai para onde "Pedido" está agora."""
+        # Given
+        builder = cadastro("90001,0")
+        vm = view_model(builder)
+        vm.reserve(new_order())
+        builder.insert_column(0, "Obs")
+
+        # When
+        number = vm.reserve(new_order())
+
+        # Then
+        assert number == "90003,0"
+        assert builder.grid[3] == ["", "90003,0"]
+
+    @pytest.mark.parametrize(
+        ("spare_rows", "appended"),
+        [
+            (
+                0,
+                [{"appendDimension": {"sheetId": 0, "dimension": "ROWS", "length": 1}}],
+            ),
+            (1, []),
+        ],
+    )
+    def test_rows_are_appended_only_when_the_tab_is_full(
+        self, spare_rows: int, appended: list[dict]
+    ) -> None:
+        """Última linha da aba ainda serve; passando dela, a linha é criada no mesmo lote."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = StaleRowsSpreadsheet(builder, spare_rows)
+
+        # When
+        view_model(builder).reserve(new_order())
+
+        # Then
+        assert [r for r in spy.bodies[0] if "appendDimension" in r] == appended
+
+    def test_row_count_is_fresh_after_appending(self) -> None:
+        """Depois de criar linhas, a contagem em cache não vale mais: a próxima cria só a que falta."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = StaleRowsSpreadsheet(builder)
+        vm = view_model(builder)
+        vm.reserve(new_order())
+
+        # When
+        vm.reserve(new_order())
+
+        # Then
+        assert spy.bodies[1][0]["appendDimension"]["length"] == 1
+
+
+class TestReserveReplacement:
+    @pytest.mark.parametrize(
+        ("numbers", "original", "expected"),
+        [
+            (("26512,0", "90001,4"), "26512", "26512,1"),
+            (("26512,0", "26512,2", "26512,1"), "26512,1", "26512,3"),
+            (("26512,0", "26512,9"), "26512.0", "26512,1"),
+            (("26512,0", "26512,2", "26512,9"), "26512", "26512,3"),
+            (("26512,0", "26512,7"), "26512", "26512,8"),
+        ],
+    )
+    def test_next_suffix_of_the_original(
+        self, numbers: tuple[str, ...], original: str, expected: str
+    ) -> None:
+        """Maior sufixo do mesmo pedido mais um, sem contar o 9, gravado no fim da aba."""
+        # Given
+        builder = cadastro(*numbers)
+
+        # When
+        number = view_model(builder).reserve(new_order(), original=original)
+
+        # Then
+        assert number == expected
+        assert builder.grid[-1] == [expected]
+        assert len(builder.grid) == len(numbers) + 2
+
+    def test_marker_id_carries_the_suffix(self) -> None:
+        """Id = número x 10 + sufixo."""
+        # Given
+        builder = cadastro("26512,0")
+        spy = SpreadsheetSpy(builder)
+
+        # When
+        view_model(builder).reserve(new_order(), original="26512")
+
+        # Then
+        marker = spy.bodies[0][0]["createDeveloperMetadata"]["developerMetadata"]
+        assert marker["metadataId"] == 265121
+
+    def test_after_the_eighth_replacement_is_an_error(self) -> None:
+        """Não sobra sufixo: DS24 e nada gravado."""
+        # Given
+        builder = cadastro("26512,0", "26512,8")
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(TooManyReplacementsError) as error:
+            view_model(builder).reserve(new_order(), original="26512")
+        assert (error.value.code, error.value.number) == ("DS24", "26512")
+        assert error.value.user_message == (
+            "Este pedido já atingiu o limite de reposições."
+        )
+        assert builder.grid == before
+
+    @pytest.mark.parametrize("original", ["99999", "abc"])
+    def test_unknown_original_is_an_error(self, original: str) -> None:
+        """Não se repõe pedido que não está na aba."""
+        # Given
+        builder = cadastro("26512,0")
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(OrderNotFoundError) as error:
+            view_model(builder).reserve(new_order(), original=original)
+        assert error.value.number == original
+        assert builder.grid == before
+
+
+class TestWriteOrder:
+    def test_writes_on_the_last_row_with_the_number(self) -> None:
+        """Número repetido na aba: a linha reservada é a última, e a primeira fica intacta."""
+        # Given
+        builder = cadastro("90002,0", "90002,0")
+        builder.grid[2] = ["90002,0"]
+        first = list(builder.grid[1])
+
+        # When
+        view_model(builder).write_order("90002", new_order())
+
+        # Then
+        assert builder.grid[1] == first
+        assert builder.grid[2][4] == "Ana Souza"
+        assert builder.grid[2][19] == "126,00"
+        assert len(builder.grid) == 3
+
+    def test_values_and_marker_removal_go_in_one_batch(self) -> None:
+        """Uma chamada só: as células do pedido e, por último, a remoção do marcador."""
+        # Given
+        builder = cadastro("91009,0")
+        spy = SpreadsheetSpy(builder)
+        vm = view_model(builder)
+        number = vm.reserve(new_order())
+        spy.bodies.clear()
+
+        # When
+        vm.write_order(number, new_order())
+
+        # Then
+        [batch] = spy.bodies
+        assert batch[-1] == {
+            "deleteDeveloperMetadata": {
+                "dataFilter": {"developerMetadataLookup": {"metadataId": 910100}}
+            }
+        }
+        assert {next(iter(request)) for request in batch[:-1]} == {"updateCells"}
+        assert {r["updateCells"]["start"]["rowIndex"] for r in batch[:-1]} == {2}
+
+    def test_repeating_the_write_does_not_duplicate(self) -> None:
+        """Gravar de novo o mesmo pedido deixa a planilha igual."""
+        # Given
+        builder = cadastro("90001,0")
+        vm = view_model(builder)
+        number = vm.reserve(new_order())
+        vm.write_order(number, new_order())
+        written = snapshot(builder)
+
+        # When
+        vm.write_order(number, new_order())
+
+        # Then
+        assert builder.grid == written
+
+    def test_row_of_another_buyer_is_not_overwritten(self) -> None:
+        """A linha do número já tem outro comprador: erro e nenhuma gravação."""
+        # Given
+        builder = cadastro("90001,0")
+        spy = SpreadsheetSpy(builder)
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(OrderNotFoundError) as error:
+            view_model(builder).write_order("90001,0", new_order())
+        assert error.value.number == "90001,0"
+        assert spy.bodies == []
+        assert builder.grid == before
+
+    def test_number_that_left_the_sheet_is_an_error(self) -> None:
+        """Sem a linha do número, nada é gravado em outra."""
+        # Given
+        builder = cadastro("90001,0")
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(OrderNotFoundError) as error:
+            view_model(builder).write_order("99999,0", new_order())
+        assert error.value.number == "99999,0"
+        assert builder.grid == before
+
+    def test_header_is_read_again_before_writing(self) -> None:
+        """Coluna inserida entre a reserva e a gravação: valores e fórmulas seguem os títulos."""
+        # Given
+        builder = cadastro("90001,0")
+        vm = view_model(builder)
+        number = vm.reserve(new_order())
+        builder.insert_column(1, "Obs")
+
+        # When
+        vm.write_order(number, new_order())
+
+        # Then
+        assert builder.grid[2][1] == ""
+        assert builder.grid[2][5] == "Ana Souza"
+        assert builder.grid[2][20] == "126,00"
+
+    @pytest.mark.parametrize("title", ["Pedido", "Nome Comprador"])
+    def test_missing_column_writes_nothing(self, title: str) -> None:
+        """Coluna sumida depois da reserva: DS19 e a linha fica só com o número."""
+        # Given
+        builder = cadastro("90001,0")
+        vm = view_model(builder)
+        number = vm.reserve(new_order())
+        builder.grid[0][builder.grid[0].index(title)] = "?"
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(SheetColumnNotFoundError) as error:
+            vm.write_order(number, new_order())
+        assert error.value.column == title.lower()
+        assert builder.grid == before
+
+    def test_google_refusing_the_write_keeps_the_reservation(self) -> None:
+        """A falha chega como erro da fonte de dados, e a linha continua só com o número."""
+        # Given
+        builder = cadastro("90001,0")
+        spy = SpreadsheetSpy(builder)
+        vm = view_model(builder)
+        number = vm.reserve(new_order())
+        spy.errors.append(api_error("Backend error.", 500))
+        before = snapshot(builder)
+
+        # When / Then
+        with pytest.raises(ApiUnexpectedResponseError):
+            vm.write_order(number, new_order())
+        assert builder.grid == before

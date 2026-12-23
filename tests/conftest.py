@@ -33,7 +33,7 @@ def _reset_doubles() -> None:
 
 @pytest.fixture(autouse=True)
 def isolated_state() -> Iterator[None]:
-    saved_runtime = (runtime.environment, runtime.observer)
+    saved_runtime = (runtime.environment, runtime.observer, runtime.storage_dir)
     saved_credentials = meta_session.current()
     saved_source = {name: getattr(data_source, name) for name in _DATA_SOURCE_FIELDS}
 
@@ -50,7 +50,7 @@ def isolated_state() -> Iterator[None]:
             meta_session.clear()
         else:
             meta_session.set(saved_credentials)
-        runtime.environment, runtime.observer = saved_runtime
+        runtime.environment, runtime.observer, runtime.storage_dir = saved_runtime
 
 
 @pytest.fixture
