@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/pypi/v/maria-cacau-backend?label=version&color=orange)](https://pypi.org/project/maria-cacau-backend/)
 ![Python](https://img.shields.io/badge/python-3.13+-blue?logo=python)
-[![Documentation](https://img.shields.io/badge/documentation-Scalar-8250df)](https://maria-cacau.github.io/MC-Backend/)
+[![Documentation](https://img.shields.io/badge/GitHub_Pages-documentation-8250df?logo=githubpages&logoColor=white)](https://maria-cacau.github.io/MC-Backend/)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-brightgreen)](https://github.com/Maria-Cacau/MC-Backend/blob/main/LICENSE)
 
 Backend dos serviços da Maria Cacau: lê a planilha de pedidos, calcula as entregas e os pagamentos, e envia vendas
