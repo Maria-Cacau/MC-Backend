@@ -182,7 +182,7 @@ class TestValidateContact:
 
 
 class TestValidateTotal:
-    @pytest.mark.parametrize("total", ["25,00", "0,01", "1.234,56", "10"])
+    @pytest.mark.parametrize("total", ["25,00", "0,01", "1.234,56", "10", "R$ 25,00"])
     def test_positive_total_is_accepted(self, total: str) -> None:
         """Qualquer valor acima de zero passa, inclusive um centavo."""
         # Given
@@ -192,7 +192,7 @@ class TestValidateTotal:
         validate(order, now=NOW)
 
     @pytest.mark.parametrize(
-        "total", ["0", "0,00", "-5,00", "-0,01", "", "abc", "R$ 25,00"]
+        "total", ["0", "0,00", "-5,00", "-0,01", "", "abc", "R$ x", "R$ 0,00"]
     )
     def test_zero_negative_or_unreadable_total_is_rejected(self, total: str) -> None:
         """Total zerado, negativo ou ilegível indica pedido cancelado."""
