@@ -2,6 +2,7 @@
 
 Cenários:
 - vírgula decimal vira ponto; ponto de milhar sai (um ou mais);
+- "R$" e espaços saem, inclusive o espaço rígido e com sinal negativo;
 - inteiro e vazio ficam como estão.
 """
 
@@ -20,6 +21,10 @@ class TestNormalizeDecimal:
             ("100", "100"),
             ("0,00", "0.00"),
             ("", ""),
+            ("R$ 35,00", "35.00"),
+            ("R$\u00a01.234,56", "1234.56"),
+            (" R$ 8,50 ", "8.50"),
+            ("-R$ 5,00", "-5.00"),
         ],
     )
     def test_brazilian_to_english_format(self, raw: str, expected: str) -> None:
