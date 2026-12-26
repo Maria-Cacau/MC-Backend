@@ -1,0 +1,12 @@
+# Maria Cacau — Backend
+
+> Pacote Python (`maria-cacau-backend`) que roda dentro do programa que o usa. As rotas HTTP descritas aqui são chamadas em memória, com `BackendServer().execute(HTTPRequest(...))`: não há servidor nem API online, e o endereço em `servers` é só um exemplo.
+
+## Docs
+
+- [Especificação OpenAPI](https://maria-cacau.github.io/MC-Backend/openapi.yaml): todas as rotas, parâmetros, respostas, exemplos e erros, em um arquivo só
+- [README](https://raw.githubusercontent.com/Maria-Cacau/MC-Backend/main/README.md): requisitos, instalação e primeiro uso
+
+## Optional
+
+- [PyPI](https://pypi.org/project/maria-cacau-backend/): versões publicadas
