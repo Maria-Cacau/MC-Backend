@@ -1,31 +1,31 @@
-# Graph Report - MC-Backend  (2026-12-23)
+# Graph Report - MC-Backend  (2026-12-29)
 
 ## Corpus Check
-- 222 files · ~64,203 words
+- 222 files · ~64,503 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 4, .toml 1, .typed 1)
 
 ## Summary
-- 3195 nodes · 6781 edges · 191 communities (110 shown, 81 thin omitted)
+- 3202 nodes · 6793 edges · 188 communities (112 shown, 76 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 741 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `584e3329`
+- Built from commit: `cb5c7e25`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- _handler.py
 - MetaCredentials
-- json
+- MetaService
+- google_sheet.py
 - OrdersRepository
-- PaymentCols
+- _meta_orders.py
 - publish
 - maria_cacau_backend/utils/__init__.py
 - _SheetsViewModel
-- shared/models.py
-- test_usage.py
+- validator.py
+- parse_order
 - properties
 - SheetNormalizer
 - address/service.py
@@ -59,98 +59,98 @@
 - test_import.py
 - meta
 - maria-cacau-backend
-- delete_sheet
-- pytest
-- MetaRepository
-- SheetBuilder
+- requests
 - CallSpy
+- MetaRepository
+- view_model
+- orders/test_route.py
 - ViaCepGetSpy
-- .to_model
-- ViaCepResponse
-- errors/test_mapper.py
-- new_order
-- fake_viacep_get
+- _row
+- ViaCepRepository
+- BackendError
+- TestOrderCells
+- fail_next_viacep_get
 - payload.py
 - TestBuildUserData
-- errors_of
+- order_body
 - TestOrderMapperProductsNote
 - TestOrderMapperProducts
 - conftest.py
 - request/example.json
 - parametrize
 - TestViaCepRepositoryTransport
-- _frame
-- _runtime.py
-- orders/test_service.py
+- payments/test_service.py
+- _google_sheets.py
+- _service
 - test_openapi.py
 - CountingWorksheet
 - test_utils.py
-- MockDataSource
+- _use
 - Reader
 - maria_cacau_backend/testing/__init__.py
 - ObserverSpy
 - _sheets.py
-- current_api_usage
-- validator.py
+- maria_cacau_backend/data_source/__init__.py
+- _Fields
 - test_address.py
 - data_source/errors/_errors.py
 - test_http.py
 - SheetSpy
 - _utils.py
 - conversion/service.py
-- MonkeyPatch
-- RecordingVM
+- .to_model
+- DataSourceStub
 - build_event
-- test_sheet_failures.py
+- FakeReply
 - post
-- cadastro
+- new_order
 - test_sheet_mapper.py
-- _row
+- TestOrderMapperDelivery
 - FakeSheet
-- datetime
+- test_payload.py
 - test_numbers.py
 - TestNormalizePhone
-- TestAuthRoute
-- sheet_order
-- DeliveriesRepository
-- sheet/orders.py
+- auth/test_route.py
+- meta/repository.py
+- validate
+- MockDataSource
+- _run
 - codeql-config.yml
-- test_access.py
+- credentials
 - frozen_datetime
-- sheets
+- main
 - BackendServer
 - TestGuardStorageContexts
 - TestConversionErrors
-- view_model
+- SheetBuilder
 - CreationService
 - .test_authentication_failures
-- validate
+- test_viacep.py
 - test_pending.py
 - to_datetime
 - test_text.py
-- SheetCols
-- creation/errors.py
+- NewOrder
+- dataclasses
 - test_sheets.py
-- TestIsReady
-- access.py
-- _run
-- maria_cacau_backend/data_source/__init__.py
 - GoogleSheetsDataSource
+- fill
+- PaymentCols
+- .test_environment_reaches_the_repositories
 - properties
 - FakeClient
-- _server.py
-- creation/test_route.py
+- ViaCepResponse
+- pytest
 - properties
 - _FakeWorksheet
-- snapshot
+- TestRuntimeConfiguredByServer
 - leave_pending
 - PendingOrders
 - properties
-- TestPendingOrdersDisk
+- .test_unusable_folder_falls_back_to_memory
 - properties
 - _Runtime
 - is_valid_cpf_cnpj
-- order_body
+- TestCreationServiceCreate
 - orders/service.py
 - properties
 - parametrize
@@ -158,29 +158,26 @@
 - name
 - _product
 - test_handler.py
-- PaymentsRepository
-- creation/test_service.py
+- creation/service.py
+- .test_pending_is_saved_between_reservation_and_write
 - _viewmodel.py
 - pending.py
 - properties
-- PaymentsMapper
+- .write_cells
 - parametrize
 - type
 - creation/response/schema.json
-- sheet/route.py
-- _service
+- TestSheetConstants
+- connect_fake_sheet
 - properties
 - test_viewmodel.py
-- flask
+- conversion/route.py
 - MC-Backend
-- raise_pending
+- creation/route.py
 - test_faults.py
 - TestOrderMapperFinancial
-- _FakeSpreadsheet
+- sheet
 - FakeHttpClient
-- TestMetaRouteDelete
-- .test_sum_may_differ_from_total
-- shared/events.py
 - creation/response/example.json
 
 ## God Nodes (most connected - your core abstractions)
@@ -198,13 +195,13 @@
 ## Surprising Connections (you probably didn't know these)
 - `Uso rápido` --references--> `BackendServer`  [INFERRED]
   README.md → src/maria_cacau_backend/_server.py
-- `list_orders()` --calls--> `HTTPRequest`  [INFERRED]
-  tests/data_source/test_sheet_failures.py → src/maria_cacau_backend/_http.py
 - `get_address()` --calls--> `HTTPRequest`  [INFERRED]
   tests/features/address/test_route.py → src/maria_cacau_backend/_http.py
 - `post_auth()` --calls--> `HTTPRequest`  [INFERRED]
   tests/features/auth/test_route.py → src/maria_cacau_backend/_http.py
 - `post()` --calls--> `HTTPRequest`  [INFERRED]
+  tests/features/orders/subfeatures/creation/test_route.py → src/maria_cacau_backend/_http.py
+- `read_order()` --calls--> `HTTPRequest`  [INFERRED]
   tests/features/orders/subfeatures/creation/test_route.py → src/maria_cacau_backend/_http.py
 
 ## Import Cycles
@@ -212,19 +209,19 @@
 - 3-file cycle: `src/maria_cacau_backend/data_source/__init__.py -> src/maria_cacau_backend/data_source/_google_sheets.py -> src/maria_cacau_backend/data_source/_viewmodel.py -> src/maria_cacau_backend/data_source/__init__.py`
 - 4-file cycle: `src/maria_cacau_backend/data_source/__init__.py -> src/maria_cacau_backend/data_source/_google_sheets.py -> src/maria_cacau_backend/data_source/_viewmodel.py -> src/maria_cacau_backend/data_source/_order_row.py -> src/maria_cacau_backend/data_source/__init__.py`
 
-## Communities (191 total, 81 thin omitted)
+## Communities (188 total, 76 thin omitted)
 
-### Community 0 - "_handler.py"
-Cohesion: 0.17
-Nodes (9): ApiQuotaExceededError, ApiUnexpectedResponseError, NetworkTimeoutError, NetworkUnavailableError, SheetAccessDeniedError, SheetNotFoundError, handle_api(), wrapper() (+1 more)
+### Community 0 - "MetaCredentials"
+Cohesion: 0.12
+Nodes (4): MetaCredentials, MetaSession, TestMetaRoutePut, TestMetaSession
 
-### Community 1 - "MetaCredentials"
-Cohesion: 0.06
-Nodes (10): connect_meta(), disconnect_meta(), _is_filled(), MetaService, MetaCredentials, MetaSession, TestMetaRoutePut, TestMetaServiceConnect (+2 more)
+### Community 1 - "MetaService"
+Cohesion: 0.10
+Nodes (6): connect_meta(), disconnect_meta(), _is_filled(), MetaService, TestMetaServiceConnect, TestMetaServiceDisconnect
 
-### Community 4 - "PaymentCols"
-Cohesion: 0.20
-Nodes (9): PaymentCols, _meta_order(), meta_rows(), _orders(), _paid(), _Item, _money(), _Order (+1 more)
+### Community 4 - "_meta_orders.py"
+Cohesion: 0.27
+Nodes (9): _meta_order(), meta_rows(), _orders(), _paid(), _Item, _money(), _Order, _row() (+1 more)
 
 ### Community 5 - "publish"
 Cohesion: 0.05
@@ -235,40 +232,40 @@ Cohesion: 0.16
 Nodes (7): build_user_data(), _hash(), normalize_zip(), split_city_state(), state_from_zip(), normalize_phone(), strip_accents()
 
 ### Community 7 - "_SheetsViewModel"
-Cohesion: 0.11
-Nodes (3): SheetColumnNotFoundError, normalize_order_number(), _SheetsViewModel
+Cohesion: 0.10
+Nodes (5): OrderNotFoundError, SheetColumnNotFoundError, normalize_order_number(), to_dicts(), _SheetsViewModel
 
-### Community 8 - "shared/models.py"
-Cohesion: 0.15
-Nodes (15): OrderMapper, Address, Customer, Customization, Delivery, Event, Financial, Meta (+7 more)
+### Community 8 - "validator.py"
+Cohesion: 0.16
+Nodes (19): _address(), _customization(), _products(), _receiver(), Address, Customer, Customization, Delivery (+11 more)
 
-### Community 9 - "test_usage.py"
-Cohesion: 0.15
-Nodes (5): ApiUsage, start_api_usage(), start_usage_tracking(), fresh_context(), TestApiUsageLifecycle
+### Community 9 - "parse_order"
+Cohesion: 0.12
+Nodes (8): _cents(), _customer(), _delivery(), _money(), parse_order(), _payments(), _ships(), TestParseOrderShippingTypes
 
 ### Community 10 - "properties"
 Cohesion: 0.06
 Nodes (31): additionalProperties, type, type, type, description, type, type, properties (+23 more)
 
 ### Community 12 - "address/service.py"
-Cohesion: 0.09
-Nodes (12): AddressError, InvalidZipError, ZipLookupUnavailableError, ZipNotFoundError, ZipAddress, get_address(), AddressMapper, AddressService (+4 more)
+Cohesion: 0.10
+Nodes (9): InvalidZipError, ZipAddress, get_address(), AddressMapper, AddressService, _text(), TestAddressMapper, TestAddressServiceAddress (+1 more)
 
 ### Community 13 - "DeliveriesSummary"
-Cohesion: 0.12
-Nodes (9): DeliveriesSummary, DeliveryTypeCount, get_deliveries(), DeliveriesMapper, DeliveriesService, _service(), TestDeliveriesMapper, TestDeliveriesService (+1 more)
+Cohesion: 0.11
+Nodes (9): DeliveriesSummary, DeliveryTypeCount, DeliveriesRepository, get_deliveries(), DeliveriesMapper, DeliveriesService, _service(), TestDeliveriesMapper (+1 more)
 
 ### Community 14 - "DataSourceSpy"
-Cohesion: 0.09
-Nodes (7): connect(), disconnect(), AuthService, DataSourceSpy, source(), TestAuthServiceConnect, TestAuthServiceDisconnect
+Cohesion: 0.06
+Nodes (10): connect(), disconnect(), AuthService, remove_sheet(), select_sheet(), SheetService, DataSourceSpy, source() (+2 more)
 
 ### Community 15 - "deliveries/response/schema.json"
 Cohesion: 0.08
 Nodes (23): minimum, type, items, type, properties, required, type, properties (+15 more)
 
 ### Community 16 - "pipeline"
-Cohesion: 0.08
-Nodes (26): if, permissions, uses, jobs, actions-flow-diff, pipeline, name, on (+18 more)
+Cohesion: 0.07
+Nodes (29): if, permissions, uses, concurrency, cancel-in-progress, group, jobs, actions-flow-diff (+21 more)
 
 ### Community 17 - "standardize"
 Cohesion: 0.09
@@ -362,53 +359,65 @@ Nodes (3): orders, $schema, total
 Cohesion: 0.67
 Nodes (3): meta, sent_at, status
 
-### Community 45 - "MetaRepository"
-Cohesion: 0.05
-Nodes (18): MetaAuthError, MetaNotConfiguredError, MetaRejectedError, MetaUnavailableError, MetaRepository, _post(), configure(), post() (+10 more)
+### Community 43 - "requests"
+Cohesion: 0.19
+Nodes (5): AddressError, ZipLookupUnavailableError, ZipNotFoundError, _get(), fake_viacep_get()
 
-### Community 46 - "SheetBuilder"
-Cohesion: 0.08
-Nodes (5): grid(), TestFetch, TestFetchByOrderNumber, StaleRowsSpreadsheet, SheetBuilder
-
-### Community 47 - "CallSpy"
+### Community 44 - "CallSpy"
 Cohesion: 0.09
-Nodes (8): get(), ready_data_source(), Row, TestOrdersNotReady, TestOrdersRoute, TestOrdersSubfeatureRoutes, CallSpy, DataSourceStub
+Nodes (5): TestSheetRoute, CallSpy, delete_sheet(), TestBackendServerBridge, TestBackendServerErrors
+
+### Community 45 - "MetaRepository"
+Cohesion: 0.06
+Nodes (14): MetaNotConfiguredError, MetaRepository, configure(), post(), TestMetaRepositoryCredentials, TestMetaRepositoryErrors, TestMetaRepositoryPostChoice, fake_post() (+6 more)
+
+### Community 46 - "view_model"
+Cohesion: 0.09
+Nodes (4): grid(), TestFetch, TestFetchByOrderNumber, view_model()
+
+### Community 47 - "orders/test_route.py"
+Cohesion: 0.11
+Nodes (6): HTTPMethod, get(), Row, TestOrdersNotReady, TestOrdersRoute, TestOrdersSubfeatureRoutes
 
 ### Community 48 - "ViaCepGetSpy"
-Cohesion: 0.08
-Nodes (6): get_address(), TestAddressRouteErrors, TestAddressRouteState, TestAddressRouteSuccess, ViaCepGetSpy, TestBackendServerEnvironment
-
-### Community 50 - "ViaCepResponse"
 Cohesion: 0.11
-Nodes (7): ViaCepRepository, city_body(), TestViaCepRepositoryCall, TestViaCepRepositoryResponse, TestViaCepRepositoryUnavailable, install_viacep_spy(), ViaCepResponse
+Nodes (5): get_address(), TestAddressRouteErrors, TestAddressRouteState, TestAddressRouteSuccess, ViaCepGetSpy
 
-### Community 51 - "errors/test_mapper.py"
+### Community 49 - "_row"
+Cohesion: 0.13
+Nodes (3): _products(), _row(), TestOrderMapperOptionalFields
+
+### Community 50 - "ViaCepRepository"
 Cohesion: 0.12
-Nodes (3): TestBackendErrorBody, TestGenericMapper, TestTranslate
+Nodes (5): ViaCepRepository, city_body(), TestViaCepRepositoryCall, TestViaCepRepositoryResponse, TestViaCepRepositoryUnavailable
 
-### Community 52 - "new_order"
+### Community 51 - "BackendError"
+Cohesion: 0.09
+Nodes (9): BackendError, generic_mapper(), translate(), handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), TestBackendErrorBody, TestGenericMapper (+1 more)
+
+### Community 52 - "TestOrderCells"
 Cohesion: 0.06
-Nodes (10): NewOrder, TestOrderCreation, cells_by_title(), TestOrderCells, TestUpdateCell, values_by_title(), cadastro_header(), new_order() (+2 more)
+Nodes (7): cells_by_title(), TestOrderCells, TestUpdateCell, values_by_title(), cadastro_header(), payments(), products()
 
-### Community 53 - "fake_viacep_get"
-Cohesion: 0.08
-Nodes (9): fail_next_viacep_get(), fake_viacep_get(), _FakeResponse, reset_viacep_get(), viacep_response(), _BadBody, clean_faults(), TestFakeViaCepGet (+1 more)
+### Community 53 - "fail_next_viacep_get"
+Cohesion: 0.10
+Nodes (4): fail_next_viacep_get(), _FakeResponse, viacep_response(), TestFakeViaCepGet
 
 ### Community 54 - "payload.py"
 Cohesion: 0.10
 Nodes (4): event_id_from_order_number(), event_time_from_payment_date(), TestEventId, TestEventTime
 
 ### Community 55 - "TestBuildUserData"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (3): sha(), TestBuildUserData, user_order()
 
-### Community 56 - "errors_of"
-Cohesion: 0.05
-Nodes (8): errors_of(), fields_of(), TestParseOrderAllErrors, TestParseOrderFormats, TestParseOrderNumbers, TestParseOrderRequired, TestParseOrderShippingTypes, TestParseOrderTotal
+### Community 56 - "order_body"
+Cohesion: 0.06
+Nodes (9): errors_of(), fields_of(), TestParseOrderAllErrors, TestParseOrderFormats, TestParseOrderNumbers, TestParseOrderPayments, TestParseOrderRequired, TestParseOrderTotal (+1 more)
 
 ### Community 59 - "conftest.py"
 Cohesion: 0.15
-Nodes (7): isolated_state(), meta_events(), meta_fault(), no_network(), observer(), _reset_doubles(), viacep()
+Nodes (5): meta_events(), meta_fault(), no_network(), observer(), viacep()
 
 ### Community 60 - "request/example.json"
 Cohesion: 0.05
@@ -418,12 +427,16 @@ Nodes (42): city, complement, neighborhood, number, state, street, zip, customer
 Cohesion: 0.16
 Nodes (3): _AdapterSpy, real_response(), TestViaCepRepositoryTransport
 
-### Community 64 - "_runtime.py"
-Cohesion: 0.10
-Nodes (8): _create_client(), track_api_usage(), _get(), AppEvent, Environment, _NoOpObserver, Observer, create_sheets_client()
+### Community 63 - "payments/test_service.py"
+Cohesion: 0.06
+Nodes (9): PaymentsRepository, get_payments_pendent(), PaymentsMapper, PaymentsService, _frame(), TestPaymentsRepository, _service(), TestPaymentsMapper (+1 more)
 
-### Community 65 - "orders/test_service.py"
-Cohesion: 0.18
+### Community 64 - "_google_sheets.py"
+Cohesion: 0.21
+Nodes (4): _create_client(), track_api_usage(), Environment, create_sheets_client()
+
+### Community 65 - "_service"
+Cohesion: 0.19
 Nodes (5): _row(), _service(), TestOrdersMapper, TestOrdersServiceByNumber, TestOrdersServiceByPeriod
 
 ### Community 66 - "test_openapi.py"
@@ -434,119 +447,115 @@ Nodes (8): all_subclasses(), error_classes(), flask_routes(), spec(), spec_error
 Cohesion: 0.11
 Nodes (4): TestDateRange, TestNormalizeDate, TestToDatetime, TestToRanges
 
-### Community 69 - "MockDataSource"
-Cohesion: 0.13
-Nodes (4): TestOrdersRepositoryNumber, TestOrdersRepositoryPeriod, _use(), MockDataSource
+### Community 69 - "_use"
+Cohesion: 0.18
+Nodes (3): TestOrdersRepositoryNumber, TestOrdersRepositoryPeriod, _use()
 
 ### Community 71 - "maria_cacau_backend/testing/__init__.py"
-Cohesion: 0.15
-Nodes (6): fail_next_meta_post(), fake_meta_post(), _FakeResponse, meta_error_response(), received_meta_events(), reset_meta_post()
+Cohesion: 0.12
+Nodes (10): fail_next_connect(), fail_next_read(), reset_faults(), fail_next_meta_post(), fake_meta_post(), _FakeResponse, received_meta_events(), reset_meta_post() (+2 more)
 
 ### Community 72 - "ObserverSpy"
-Cohesion: 0.13
-Nodes (4): ObserverSpy, TestRuntimeConfiguredByServer, TestBackendServerUsageLog, UsageService
+Cohesion: 0.15
+Nodes (3): ObserverSpy, TestBackendServerUsageLog, UsageService
 
 ### Community 73 - "_sheets.py"
-Cohesion: 0.11
-Nodes (6): fail_next_connect(), fail_next_read(), raise_pending_connect(), raise_pending_write(), reset_faults(), _api_error()
+Cohesion: 0.12
+Nodes (5): raise_pending_connect(), raise_pending_write(), _api_error(), _FakeClient, _FakeSpreadsheet
 
-### Community 74 - "current_api_usage"
-Cohesion: 0.18
-Nodes (5): current_api_usage(), log_usage(), TestTrackApiUsage, run(), tracked()
-
-### Community 75 - "validator.py"
-Cohesion: 0.11
-Nodes (12): _address(), _cents(), _customer(), _customization(), _delivery(), _Fields, _money(), parse_order() (+4 more)
+### Community 74 - "maria_cacau_backend/data_source/__init__.py"
+Cohesion: 0.10
+Nodes (10): ApiUsage, current_api_usage(), start_api_usage(), log_usage(), start_usage_tracking(), fresh_context(), TestApiUsageLifecycle, TestTrackApiUsage (+2 more)
 
 ### Community 76 - "test_address.py"
 Cohesion: 0.13
 Nodes (3): TestNormalizeZip, TestSplitCityState, TestStateFromZip
 
 ### Community 77 - "data_source/errors/_errors.py"
-Cohesion: 0.11
-Nodes (18): CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsFormatError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError, InvalidCredentialsError, InvalidDateFormatError (+10 more)
+Cohesion: 0.08
+Nodes (27): ApiQuotaExceededError, ApiUnexpectedResponseError, CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsFormatError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError (+19 more)
 
 ### Community 79 - "SheetSpy"
 Cohesion: 0.08
-Nodes (10): ConversionService, configured(), logged(), order(), sheet(), shop_clock(), TestConversionServiceAlreadySent, TestConversionServiceMetaErrors (+2 more)
+Nodes (13): ConversionService, meta_error_response(), TestMetaConnectionFlowWithoutSession, configured(), logged(), order(), sheet(), shop_clock() (+5 more)
 
 ### Community 80 - "_utils.py"
-Cohesion: 0.13
-Nodes (8): _is_valid_date(), date_range(), DateFormat, normalize_date(), normalize_header(), to_datetime(), to_dicts(), to_ranges()
+Cohesion: 0.21
+Nodes (5): date_range(), DateFormat, normalize_header(), to_datetime(), to_ranges()
 
 ### Community 81 - "conversion/service.py"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (6): ConversionEvent, SheetStatus, ConversionRepository, sheet(), TestConversionRepositoryGetByNumber, TestConversionRepositoryMark
 
-### Community 82 - "MonkeyPatch"
-Cohesion: 0.15
-Nodes (4): ClientFactorySpies, no_prewarm(), spies(), TestCreateClient
+### Community 83 - "DataSourceStub"
+Cohesion: 0.18
+Nodes (4): sheet(), shop_clock(), ready_data_source(), DataSourceStub
 
-### Community 85 - "test_sheet_failures.py"
-Cohesion: 0.16
-Nodes (5): FakeReply, FakeSession, list_orders(), TestSheetOpeningFailures, use_sheet()
+### Community 85 - "FakeReply"
+Cohesion: 0.17
+Nodes (4): FakeReply, FakeSession, TestSheetOpeningFailures, use_sheet()
 
 ### Community 86 - "post"
 Cohesion: 0.10
 Nodes (6): fail_next_write(), outcome(), post(), read_order(), TestCreationRoute, TestCreationRouteNotReady
 
-### Community 87 - "cadastro"
-Cohesion: 0.10
-Nodes (3): cadastro(), TestReserve, SpreadsheetSpy
-
-### Community 88 - "test_sheet_mapper.py"
-Cohesion: 0.10
-Nodes (3): TestSheetCols, TestSheetConstants, TestSlotColumns
-
-### Community 89 - "_row"
-Cohesion: 0.17
-Nodes (3): _products(), _row(), TestOrderMapperDelivery
+### Community 87 - "new_order"
+Cohesion: 0.08
+Nodes (5): cadastro(), snapshot(), TestReserve, TestWriteOrder, new_order()
 
 ### Community 90 - "FakeSheet"
 Cohesion: 0.13
-Nodes (6): FakeSheet, FakeTab, TestDifferences, TestFill, TestFillAndCheck, main()
+Nodes (5): FakeSheet, FakeTab, TestDifferences, TestFill, differences()
 
-### Community 96 - "sheet_order"
-Cohesion: 0.07
-Nodes (7): TestValidateContact, TestValidateIgnored, TestValidateShopTimezone, TestValidateTotal, TestValidateWindow, days_ago(), sheet_order()
+### Community 95 - "meta/repository.py"
+Cohesion: 0.25
+Nodes (4): MetaAuthError, MetaRejectedError, MetaUnavailableError, _post()
 
-### Community 98 - "sheet/orders.py"
-Cohesion: 0.17
-Nodes (6): rows(), column(), TestOrders, _extra(), grid(), table()
+### Community 96 - "validate"
+Cohesion: 0.06
+Nodes (16): ConversionError, NoContactError, NoPaymentDateError, OrderIgnoredError, OutsideWindowError, ZeroTotalError, validate(), normalize_decimal() (+8 more)
 
-### Community 100 - "test_access.py"
-Cohesion: 0.23
-Nodes (4): empty_keychain(), encoded(), TestConnect, TestCredentials
+### Community 98 - "_run"
+Cohesion: 0.19
+Nodes (6): rows(), column(), TestOrders, _run(), grid(), table()
+
+### Community 100 - "credentials"
+Cohesion: 0.11
+Nodes (8): empty_keychain(), encoded(), TestConnect, TestCredentials, connect(), credentials(), SheetAccessError, _write_certificate()
 
 ### Community 101 - "frozen_datetime"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (3): frozen_datetime(), _load_at(), test_seven_days_old_order_is_still_valid_after_midnight()
 
-### Community 102 - "sheets"
-Cohesion: 0.22
-Nodes (3): sheets(), TestCertificate, TestTable
+### Community 102 - "main"
+Cohesion: 0.19
+Nodes (4): TestCertificate, TestFillAndCheck, TestTable, main()
 
 ### Community 103 - "BackendServer"
 Cohesion: 0.07
-Nodes (14): HTTPMethod, HTTPRequest, HTTPResponse, BackendServer, connect(), disconnect(), send_conversion(), sheet() (+6 more)
+Nodes (13): HTTPRequest, HTTPResponse, BackendServer, list_orders(), connect(), disconnect(), send_conversion(), TestMetaConnectionFlowWithSession (+5 more)
+
+### Community 106 - "SheetBuilder"
+Cohesion: 0.08
+Nodes (4): TestUpdateOrder, SpreadsheetSpy, StaleRowsSpreadsheet, SheetBuilder
 
 ### Community 107 - "CreationService"
-Cohesion: 0.13
-Nodes (6): CreationRepository, post_order(), post_replacement(), post_retry(), CreationService, TestCreationServiceWriteFailure
+Cohesion: 0.20
+Nodes (3): CreationRepository, CreationService, TestCreationServiceWriteFailure
 
-### Community 109 - "validate"
-Cohesion: 0.18
-Nodes (10): ConversionError, NoContactError, NoPaymentDateError, OrderIgnoredError, OutsideWindowError, ZeroTotalError, validate(), normalize_decimal() (+2 more)
+### Community 109 - "test_viacep.py"
+Cohesion: 0.20
+Nodes (4): reset_viacep_get(), _BadBody, clean_faults(), TestResetViaCepGet
 
 ### Community 110 - "test_pending.py"
-Cohesion: 0.15
-Nodes (5): fail_replace(), refuse(), folder(), stored(), TestPendingOrdersDiskFailure
+Cohesion: 0.14
+Nodes (6): fail_replace(), refuse(), folder(), stored(), TestPendingOrdersDiskFailure, TestPendingOrdersTestEnvironment
 
-### Community 113 - "SheetCols"
+### Community 113 - "NewOrder"
 Cohesion: 0.17
-Nodes (12): TooManyPaymentsError, _buyer_values(), _Columns, _delivery_values(), _financial_values(), _flag(), _Formula, _formulas() (+4 more)
+Nodes (12): _buyer_values(), _Columns, _delivery_values(), _financial_values(), _flag(), _Formula, _formulas(), order_cells() (+4 more)
 
-### Community 114 - "creation/errors.py"
+### Community 114 - "dataclasses"
 Cohesion: 0.16
 Nodes (6): CreationError, InvalidOrderError, PendingNotFoundError, PendingOrderError, FieldError, TestCreationErrors
 
@@ -554,41 +563,37 @@ Nodes (6): CreationError, InvalidOrderError, PendingNotFoundError, PendingOrderE
 Cohesion: 0.20
 Nodes (6): cell(), marker(), send(), TestWriting, unmark(), worksheet()
 
-### Community 137 - "access.py"
-Cohesion: 0.19
-Nodes (5): connect(), credentials(), _from_keychain(), open_sheet(), SheetAccessError
+### Community 136 - "GoogleSheetsDataSource"
+Cohesion: 0.06
+Nodes (12): GoogleSheetsDataSource, ClientFactorySpies, no_prewarm(), numbers(), source(), spies(), TestCreateClient, TestFetch (+4 more)
 
-### Community 138 - "_run"
-Cohesion: 0.21
-Nodes (4): differences(), fill(), _tab(), _run()
+### Community 138 - "fill"
+Cohesion: 0.31
+Nodes (3): _column_formats(), fill(), _tab()
 
-### Community 140 - "GoogleSheetsDataSource"
-Cohesion: 0.20
-Nodes (4): GoogleSheetsDataSource, numbers(), TestFetch, TestUpdateOrder
+### Community 139 - "PaymentCols"
+Cohesion: 0.16
+Nodes (3): PaymentCols, ProductCols, SheetTabs
 
 ### Community 141 - "properties"
 Cohesion: 0.11
 Nodes (19): minimum, type, properties, type, description, type, discount, pay_on_pickup (+11 more)
 
 ### Community 142 - "FakeClient"
-Cohesion: 0.33
-Nodes (3): FakeClient, TestOpenSheet, sheet_ids()
+Cohesion: 0.21
+Nodes (5): FakeClient, TestOpenSheet, sheets(), open_sheet(), sheet_ids()
 
-### Community 143 - "_server.py"
-Cohesion: 0.20
-Nodes (7): BackendError, generic_mapper(), translate(), BackendEvent, handle_backend_error(), handle_data_source_error(), handle_unexpected_error()
-
-### Community 144 - "creation/test_route.py"
-Cohesion: 0.14
-Nodes (5): sheet(), connected(), new_service(), TestCreationRouteStorage, connect_fake_sheet()
+### Community 144 - "pytest"
+Cohesion: 0.11
+Nodes (3): _NoOpObserver, Observer, BackendEvent
 
 ### Community 145 - "properties"
 Cohesion: 0.11
 Nodes (17): type, description, required, type, minItems, type, properties, customization (+9 more)
 
 ### Community 149 - "_FakeWorksheet"
-Cohesion: 0.17
-Nodes (5): _display(), _FakeWorksheet, walk(), _money(), _StaleHandle
+Cohesion: 0.16
+Nodes (4): raise_pending(), _FakeWorksheet, _trim(), _StaleHandle
 
 ### Community 153 - "properties"
 Cohesion: 0.12
@@ -619,20 +624,16 @@ Cohesion: 0.18
 Nodes (3): api_error(), FakeResponse, read()
 
 ### Community 168 - "_viewmodel.py"
-Cohesion: 0.33
-Nodes (6): update_cell(), _delete_marker(), _marker_id(), _next_order_number(), _next_replacement_number(), _parse_number()
-
-### Community 169 - "pending.py"
-Cohesion: 0.27
-Nodes (3): CreationEvent, _path(), _write()
+Cohesion: 0.24
+Nodes (8): TooManyReplacementsError, update_cell(), _delete_marker(), _marker_id(), _next_order_number(), _next_replacement_number(), _parse_number(), AppEvent
 
 ### Community 170 - "properties"
 Cohesion: 0.18
 Nodes (11): description, type, properties, required, type, type, type, address (+3 more)
 
-### Community 171 - "PaymentsMapper"
-Cohesion: 0.24
-Nodes (3): get_payments_pendent(), PaymentsMapper, TestPaymentsMapper
+### Community 171 - ".write_cells"
+Cohesion: 0.33
+Nodes (3): _display(), walk(), _money()
 
 ### Community 173 - "type"
 Cohesion: 0.20
@@ -642,9 +643,9 @@ Nodes (10): format, type, properties, type, date, event, type, description (+2 m
 Cohesion: 0.20
 Nodes (9): description, description, type, properties, number, required, $schema, title (+1 more)
 
-### Community 175 - "sheet/route.py"
-Cohesion: 0.27
-Nodes (3): remove_sheet(), select_sheet(), SheetService
+### Community 176 - "connect_fake_sheet"
+Cohesion: 0.33
+Nodes (3): connected(), new_service(), connect_fake_sheet()
 
 ### Community 177 - "properties"
 Cohesion: 0.22
@@ -654,25 +655,29 @@ Nodes (9): type, type, properties, type, type, box_art, box_name, label_name (+1
 Cohesion: 0.25
 Nodes (7): Autor, Documentação, Instalar, MC-Backend, Requisitos, Rodar o código, Uso rápido
 
+### Community 181 - "creation/route.py"
+Cohesion: 0.47
+Nodes (3): post_order(), post_replacement(), post_retry()
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `maria-cacau-backend`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1383 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **81 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1387 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ViaCepGetSpy` connect `ViaCepGetSpy` to `_runtime.py`, `address/service.py`, `pytest`, `ViaCepResponse`, `conftest.py`, `TestViaCepRepositoryTransport`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `SheetCols` connect `NewOrder` to `validate`, `_run`, `_meta_orders.py`, `maria_cacau_backend/utils/__init__.py`, `_SheetsViewModel`, `_viewmodel.py`, `validator.py`, `maria_cacau_backend/data_source/__init__.py`, `PaymentCols`, `DeliveriesSummary`, `conversion/service.py`, `payload.py`, `TestBuildUserData`, `test_sheet_mapper.py`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `ViaCepGetSpy` (e.g. with `viacep()` and `TestViaCepRepositoryCall`) actually correct?**
   _`ViaCepGetSpy` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `maria-cacau-backend` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MetaCredentials` be split into smaller, more focused modules?**
-  _Cohesion score 0.05608322026232474 - nodes in this community are weakly interconnected._
-- **Why does `MockDataSource` connect `MockDataSource` to `DeliveriesRepository`, `orders/test_service.py`, `maria_cacau_backend/data_source/__init__.py`, `pytest`, `DeliveriesSummary`, `_service`, `_frame`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _Cohesion score 0.11827956989247312 - nodes in this community are weakly interconnected._
+- **Why does `order_body()` connect `order_body` to `BackendServer`, `.test_pending_is_saved_between_reservation_and_write`, `parse_order`, `validator.py`, `CreationService`, `pytest`, `post`, `leave_pending`, `TestCreationServiceCreate`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `new_order()` (e.g. with `Customer` and `Customization`) actually correct?**
   _`new_order()` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **Should `publish` be split into smaller, more focused modules?**
-  _Cohesion score 0.048484848484848485 - nodes in this community are weakly interconnected._
+- **Should `MetaService` be split into smaller, more focused modules?**
+  _Cohesion score 0.0962566844919786 - nodes in this community are weakly interconnected._
