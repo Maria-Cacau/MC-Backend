@@ -3,6 +3,7 @@
 Cenários:
 - planilha nova: a única aba, vazia, vira Cadastro; aba com conteúdo não é tocada, e Cadastro nasce ao lado;
 - preencher troca tudo que havia, como texto, e devolve quantos pedidos escreveu;
+- as colunas que o cadastro grava com tipo ganham formato, até a última linha livre; as de texto não;
 - logo depois de preencher não há diferença; célula trocada e linha a mais são apontadas.
 """
 
@@ -48,6 +49,28 @@ class TestFill:
         assert tab.values == _GRID
         assert tab.input_option == "RAW"
         assert tab.size[0] > len(_GRID) and tab.size[1] == 2
+
+    def test_typed_columns_get_a_format_down_to_the_last_spare_row(self):
+        """Sem formato, a data que o cadastro grava aparece como número de série."""
+        # Given
+        tab = FakeTab("Cadastro")
+        grid = [
+            ["pedido", "tel", "data", "valor1"],
+            ["1,0", "11", "07/12/2026", "5,00"],
+        ]
+
+        # When
+        generator.fill(FakeSheet("Usada", tab), grid)
+
+        # Then
+        assert tab.formats == {
+            "A2:A12": {"numberFormat": {"type": "NUMBER", "pattern": "0.0"}},
+            "C2:C12": {"numberFormat": {"type": "DATE", "pattern": "dd/mm/yyyy"}},
+            "D2:D12": {
+                "numberFormat": {"type": "CURRENCY", "pattern": '"R$ "#,##0.00'}
+            },
+        }
+        assert tab.size[0] == 12
 
 
 class TestDifferences:

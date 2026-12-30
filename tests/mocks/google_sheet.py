@@ -138,6 +138,7 @@ class FakeTab:
         self.values = values or []
         self.size: tuple[int, int] | None = None
         self.input_option: str | None = None
+        self.formats: dict[str, dict] = {}
 
     def update_title(self, title: str) -> None:
         self.title = title
@@ -154,6 +155,9 @@ class FakeTab:
         assert start == "A1"
         self.values = [*(list(row) for row in grid), *self.values[len(grid) :]]
         self.input_option = value_input_option
+
+    def batch_format(self, formats: list[dict]) -> None:
+        self.formats = {item["range"]: item["format"] for item in formats}
 
     def freeze(self, rows: int) -> None: ...
 
