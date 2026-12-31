@@ -1,6 +1,7 @@
 # MC-Backend
 
 [![Version](https://img.shields.io/pypi/v/maria-cacau-backend?label=version&color=orange)](https://pypi.org/project/maria-cacau-backend/)
+[![CI](https://img.shields.io/github/actions/workflow/status/Maria-Cacau/MC-Backend/release.yml?branch=main&event=push&label=CI)](https://github.com/Maria-Cacau/MC-Backend/actions/workflows/release.yml?query=branch%3Amain)
 ![Python](https://img.shields.io/badge/python-3.13+-blue?logo=python)
 [![Documentation](https://img.shields.io/badge/GitHub_Pages-documentation-8250df?logo=githubpages&logoColor=white)](https://maria-cacau.github.io/MC-Backend/)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-brightgreen)](https://github.com/Maria-Cacau/MC-Backend/blob/main/LICENSE)
